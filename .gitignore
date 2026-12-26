@@ -1,0 +1,14 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+
+src/qgis_plugin_sdk/binary_cache/*
+!src/qgis_plugin_sdk/binary_cache/.cache
