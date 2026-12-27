@@ -44,20 +44,20 @@ def _download(uri: str) -> Generator[Path]:
 
 def _unpack(msi: Path, cache: Path, target: Path) -> None:
     log = cache / "qgis-unpack.log"
-    # Once it works, change /qb to /qn to make the unpacking silent.
     result = subprocess.run(  # noqa: S603
-        f'msiexec /a "{msi.resolve()}" /qb TARGETDIR="{cache.resolve()}" /l*v "{log.resolve()}"',
+        f'msiexec /a "{msi.resolve()}" /qb- TARGETDIR="{cache.resolve()}" /l*v "{log.resolve()}"',
         check=False,
     )
-    log.unlink(missing_ok=True)
+    if result.returncode == 1602:
+        raise RuntimeError("QGIS setup was cancelled")
     if result.returncode != 0:
-        msg = f"Failed to unpack {msi}"
-        raise RuntimeError(msg)
+        # TODO: copy log file to working directory
+        raise RuntimeError(f"QGIS setup failed with code {result.returncode}, see {log}")
 
     # msiexec copies a movified version of the MSI to the target dir
     (cache / msi.name).unlink(missing_ok=True)
 
-    # Trim the version folder prefix to ensure the .pth file works with all versions
+    # trim the version folder prefix to ensure the .pth file works with all versions
     folders = [entry for entry in cache.iterdir() if entry.is_dir()]
     if len(folders) != 1:
         msg = 'QGIS installs one "QGIS <VERSION>" prefix folder. If multiple are connected, they probably changes their setup. This is not supported!'
