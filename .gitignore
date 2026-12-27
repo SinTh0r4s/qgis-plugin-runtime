@@ -11,4 +11,3 @@ wheels/
 
 
 src/qgis_plugin_sdk/binary_cache/*
-!src/qgis_plugin_sdk/binary_cache/.cache
