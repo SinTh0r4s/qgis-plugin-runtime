@@ -54,9 +54,8 @@ def _unpack(msi: Path, cache: Path, target: Path) -> None:
         msg = f"Failed to unpack {msi}"
         raise RuntimeError(msg)
 
-    # msiexec copies the MSI to the target dir
-    print(f"{list(cache.iterdir())}")
-    shutil.rmtree(cache.with_name(msi.name), ignore_errors=True)
+    # msiexec copies a movified version of the MSI to the target dir
+    (cache / msi.name).unlink(missing_ok=True)
 
     # Trim the version folder prefix to ensure the .pth file works with all versions
     folders = [entry for entry in cache.iterdir() if entry.is_dir()]
@@ -83,7 +82,7 @@ def provide_binaries() -> Path:
         with _download(uri) as msi:
             _unpack(msi, cache, target)
         success_marker.touch()
-        return cache
+        return target
 
 
 if __name__ == "__main__":
