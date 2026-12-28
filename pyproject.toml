@@ -38,6 +38,7 @@ ignore = [
 
 [tool.basedpyright]
 typeCheckingMode = "strict"
+exclude = ["src/qgis_plugin_runtime/_windows/qgis_cache"]
 
 [tool.poe]
 executor = "uv"
