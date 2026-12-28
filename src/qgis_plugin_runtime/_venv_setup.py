@@ -10,7 +10,12 @@ def setup() -> None:
 
         setup_windows()
     else:
-        raise NotImplemented
+        from qgis_plugin_runtime._unix import link_system_qgis
+
+        # Imports system installation and adds it to venv if compatible. Drawback: you cannot pin the version via config
+        # and the setup works by itself. It will only be a guided use of the system installation that complains if the
+        # wrong version is installed
+        link_system_qgis()
 
 
 setup()
