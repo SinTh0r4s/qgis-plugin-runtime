@@ -3,10 +3,10 @@ from collections.abc import Generator
 from contextlib import contextmanager
 import shutil
 import subprocess
-from filelock import FileLock
 
 # import urllib.request
 from pathlib import Path
+from filelock import FileLock
 
 
 # TODO: use twdm instead. no spinner needed
@@ -58,7 +58,9 @@ def _unpack(msi: Path, cache: Path, target: Path) -> None:
             raise RuntimeError("QGIS setup was cancelled")
         if result.returncode != 0:
             # TODO: copy log file to working directory?
-            raise RuntimeError(f"QGIS setup failed with code {result.returncode}, see {log}")
+            raise RuntimeError(
+                f"QGIS setup failed with code {result.returncode}, see {log}"
+            )
 
         # select the version folder prefix
         folders = [entry for entry in unpack_cache.iterdir() if entry.is_dir()]
@@ -73,23 +75,16 @@ def _unpack(msi: Path, cache: Path, target: Path) -> None:
         print(f"Unpacked QGIS!")
 
 
-def provide_binaries() -> Path:
-    # TODO: add setup failed marker file and disable venv mod + print warning!
-    uri = r"https://dl4.qgis.org/downloads/QGIS-OSGeo4W-4.4.0-1.msi"
-    cache = Path(__file__).parent / "binary_cache"
-    cache.mkdir(parents=True, exist_ok=True)
-    # TODO: check for success_marker before locking AND after locking. Only write a lock when setup is not already done.
-    #       Only import the lock and other things if they are actually required. Import in method with documentation comment!
+def conjure(
+    cache: Path, target: Path, success_marker: Path, failure_marker: Path
+) -> None:
+    """as in make the binaries magically appear"""
     with FileLock(cache / "binary_cache.lock"):
-        success_marker = cache / ".qgis_provided"
-        target = cache / "QGIS"
-        if success_marker.exists():
-            return target
-        with _download(uri) as msi:
-            _unpack(msi, cache, target)
-        success_marker.touch()
-        return target
-
-
-if __name__ == "__main__":
-    provide_binaries()
+        # TODO: read windows config which MSI to use
+        uri = r"https://dl4.qgis.org/downloads/QGIS-OSGeo4W-4.4.0-1.msi"
+        try:
+            with _download(uri) as msi:
+                _unpack(msi, cache, target)
+            success_marker.touch()
+        except Exception as e:
+            failure_marker.write_text(str(e))

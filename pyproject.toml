@@ -2,7 +2,7 @@
 name = "qgis-plugin-runtime"
 version = "0.1.0"
 description = """Provides runtime dependencies to run plugins in in repository for easy debugging without any fuss. Be
-aware that this is still quite bit hacky"""
+aware that this is still quite bit hacky and should never be used for productive use!"""
 readme = "README.md"
 requires-python = "==3.12.*"
 dependencies = [
