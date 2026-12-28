@@ -1,12 +1,16 @@
-import tempfile
-from collections.abc import Generator
-from contextlib import contextmanager
+from __future__ import annotations
+
 import subprocess
+import tempfile
 
 # import urllib.request
 from pathlib import Path
-from filelock import FileLock
+from typing import TYPE_CHECKING, Final, Literal
 
+from poltergeist import Err, Ok, Result
+
+if TYPE_CHECKING:
+    from pydantic import AnyUrl
 
 # TODO: use twdm instead. no spinner needed
 # from rich.console import Console
@@ -33,56 +37,77 @@ from filelock import FileLock
 #    partial.replace(target)
 
 
-@contextmanager
-def _download(uri: str) -> Generator[Path]:
+def _download(uri: AnyUrl) -> Result[Path, Exception]:
     # TODO: implement actual download into tempfile
     target = Path(r"C:\Users\Sinthoras\Downloads\QGIS-OSGeo4W-4.4.0-1.msi")
     print(f"Ignoring {uri} and using {target} instead")  # noqa: T201
-    yield target
-    # target.unlink(missing_ok=True)  # TODO: add again once actual download happens
+    return Ok(target)
 
 
-def _unpack(msi: Path, cache: Path, target: Path) -> None:
-    log = cache / "qgis-unpack.log"
+class _UnpackCanceledError(Exception):
+    message: Final[str] = "QGIS setup was cancelled"
+
+
+class _UnpackError(Exception):
+    def __init__(self, log_file: Path) -> None:
+        self.log_file_content: Final[str] = log_file.read_text(encoding="utf-8")
+
+
+def _unpack(
+    msi: Path, target: Path
+) -> Result[None, _UnpackCanceledError | _UnpackError | NotImplementedError]:
     with tempfile.TemporaryDirectory() as tmpdir:
         # MSI has a hard path length limit. tempfile always works as it is short enough so we unpack it there and move
         # the resulting files into the final location after
         unpack_cache = Path(tmpdir)
-        print(f"Unpacking {msi}")  # noqa: T201
+        log_file = unpack_cache / "qgis-unpack.log"
         result = subprocess.run(  # noqa: S603
-            f'msiexec /a "{msi.resolve()}" /qb- TARGETDIR="{unpack_cache.resolve()}" /l*v "{log.resolve()}"',
+            f'msiexec /a "{msi.resolve()}" /qb- TARGETDIR="{unpack_cache.resolve()}" /l*v "{log_file.resolve()}"',
             check=False,
         )
-        if result.returncode == 1602:
-            msg = "QGIS setup was cancelled"
-            raise RuntimeError(msg)
+        if result.returncode == 1602:  # noqa: PLR2004
+            return Err(_UnpackCanceledError())
         if result.returncode != 0:
-            msg = f"QGIS msi extraction failed. The log reads:\n\n{log.read_text}"
-            raise RuntimeError(msg)
+            return Err(_UnpackError(log_file))
 
         # select the version folder prefix
         folders = [entry for entry in unpack_cache.iterdir() if entry.is_dir()]
         if len(folders) != 1:
             msg = 'QGIS installs one "QGIS <VERSION>" prefix folder. If multiple are detected, they probably changed their setup. This is not supported!'
-            raise NotImplementedError(msg)
+            return Err(NotImplementedError(msg))
         prefixed_target = folders[0]
 
         target.mkdir(parents=True, exist_ok=True)
         for entry in prefixed_target.iterdir():
             entry.rename(target / entry.name)
-        print(f"Unpacked QGIS!")
+        return Ok(None)
 
 
-def conjure(
-    cache: Path, target: Path, success_marker: Path, failure_marker: Path
-) -> None:
-    """as in make the binaries magically appear"""
-    with FileLock(cache / "binary_cache.lock"):
-        # TODO: read windows config which MSI to use
-        uri = r"https://dl4.qgis.org/downloads/QGIS-OSGeo4W-4.4.0-1.msi"
-        try:
-            with _download(uri) as msi:
-                _unpack(msi, cache, target)
-            success_marker.touch()
-        except Exception as e:
-            failure_marker.write_text(str(e))
+class DownloadFailedError(Exception):
+    pass
+
+
+class UnpackingFailedError(Exception):
+    def __init__(self, message: str, log_file_content: str | None = None) -> None:
+        self.message: Final[str] = message
+        self.log_file_content: Final[str | None] = log_file_content
+
+
+def binaries_from_msi(
+    uri: AnyUrl, target: Path
+) -> Result[Literal["stored-in-target"], DownloadFailedError | UnpackingFailedError]:
+    msi = _download(uri)
+    if msi.err():
+        return Err(DownloadFailedError(str(msi.err())))
+    result_error = _unpack(msi.unwrap(), target).err()
+    match result_error:
+        case _UnpackCanceledError():
+            return Err(UnpackingFailedError(result_error.message))
+        case _UnpackError():
+            return Err(UnpackingFailedError("", result_error.log_file_content))
+        case NotImplementedError():
+            return Err(UnpackingFailedError(result_error.args[0]))
+        case None:
+            pass
+    # msi.unlink(missing_ok=True)  # TODO: add again once actual download happens
+    return Ok("stored-in-target")

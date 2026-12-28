@@ -7,6 +7,9 @@ readme = "README.md"
 requires-python = "==3.12.*"
 dependencies = [
     "filelock>=4.7.0",
+    "platformdirs>=4.16.0",
+    "poltergeist>=0.10.0",
+    "pydantic>=2.14.4",
 ]
 
 [dependency-groups]
@@ -34,6 +37,7 @@ ignore = [
     "D",
     "DOC",
     "E501", # formatting does what it can, but it won't succeed every time
+    "TD",
 ]
 
 [tool.basedpyright]

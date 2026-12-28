@@ -1,0 +1,79 @@
+import tomllib
+from pathlib import Path
+from typing import ClassVar, Literal
+
+from pydantic import AnyUrl, BaseModel, ConfigDict, Field, ValidationError
+
+from qgis_plugin_runtime._version import Version
+
+
+class QgisVersionPin(BaseModel):
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        alias_generator=lambda name: name.replace(
+            "_", "-"
+        ),  # qgis_version <-> qgis-version
+        extra="forbid",
+        frozen=True,
+    )
+
+    qgis_version: Version
+    uri: AnyUrl | None = None
+
+
+class PyProjectTable(BaseModel):
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        alias_generator=lambda name: name.replace(
+            "_", "-"
+        ),  # qgis_version <-> qgis-version
+        extra="forbid",
+        frozen=True,
+    )
+
+    cache_scope: Literal["user", "venv"] = Field(default="user")
+    qgis_pin: QgisVersionPin | Version | None = None
+
+
+class PyProjectError(Exception):
+    pass
+
+
+def load_pyproject_table(path: Path) -> PyProjectTable | PyProjectError:
+    try:
+        return PyProjectTable.model_validate(
+            tomllib.loads(path.read_text(encoding="utf-8"))
+            .get("tool", {})
+            .get("qgis-plugin-runtime", {})
+        )
+    except ValidationError as error:
+        _messages_map = {
+            "extra_forbidden": "unknown option",
+            "missing": "is required",
+        }
+
+        lines = ["Invalid [tool.qgis-plugin-runtime] in pyproject.toml:"]
+        for item in error.errors():
+            option = ".".join(str(part) for part in item["loc"])
+            message = _messages_map.get(item["type"], item["msg"])
+            lines.append(f"  {option}: {message} (got {item['input']!r})")
+        return PyProjectError("\n".join(lines))
+    except Exception as error:  # noqa: BLE001
+        return PyProjectError(f"Invalid pyproject.toml: {error}")
+
+
+def find_pyproject_file() -> Path | None:
+    cwd = Path.cwd()
+    for folder in (cwd, *cwd.parents):
+        file = folder / "pyproject.toml"
+        if not file.is_file():
+            continue
+        return file
+    return None
+
+
+def load_config() -> PyProjectTable:
+    pyproject = find_pyproject_file()
+    if pyproject is not None:
+        config = load_pyproject_table(pyproject)
+        if isinstance(config, PyProjectTable):
+            return config
+    return PyProjectTable()
