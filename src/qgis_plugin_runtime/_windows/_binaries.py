@@ -1,7 +1,6 @@
 import tempfile
 from collections.abc import Generator
 from contextlib import contextmanager
-import shutil
 import subprocess
 
 # import urllib.request
@@ -55,12 +54,11 @@ def _unpack(msi: Path, cache: Path, target: Path) -> None:
             check=False,
         )
         if result.returncode == 1602:
-            raise RuntimeError("QGIS setup was cancelled")
+            msg = "QGIS setup was cancelled"
+            raise RuntimeError(msg)
         if result.returncode != 0:
-            # TODO: copy log file to working directory?
-            raise RuntimeError(
-                f"QGIS setup failed with code {result.returncode}, see {log}"
-            )
+            msg = f"QGIS msi extraction failed. The log reads:\n\n{log.read_text}"
+            raise RuntimeError(msg)
 
         # select the version folder prefix
         folders = [entry for entry in unpack_cache.iterdir() if entry.is_dir()]

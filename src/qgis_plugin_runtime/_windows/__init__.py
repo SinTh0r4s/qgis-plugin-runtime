@@ -9,7 +9,6 @@ from typing import Literal
 
 
 def _provide_binaries() -> Path | Literal["failed"]:
-    # TODO: add setup failed marker file and disable venv mod + print warning!
     cache = Path(__file__).parent / "binary_cache"
     cache.mkdir(parents=True, exist_ok=True)
     target = cache / "QGIS"
@@ -20,7 +19,7 @@ def _provide_binaries() -> Path | Literal["failed"]:
     if success_marker.exists():
         return target
     if failure_marker.exists():
-        print(f"Provision of QGIS binaries failed: {failure_marker.read()}")  # noqa: T201
+        print(f"Provision of QGIS binaries failed: {failure_marker.read()}", file=sys.stderr)  # noqa: T201
         return "failed"
 
     from qgis_plugin_runtime._windows._binaries import conjure
@@ -30,9 +29,9 @@ def _provide_binaries() -> Path | Literal["failed"]:
     if success_marker.exists():
         return target
     if failure_marker.exists():
-        print(f"Provision of QGIS binaries failed: {failure_marker.read()}")  # noqa: T201
+        print(f"Provision of QGIS binaries failed: {failure_marker.read()}", file=sys.stderr)  # noqa: T201
         return "failed"
-    print(f"Provision of QGIS binaries failed for unknown reasons")  # noqa: T201
+    print(f"Provision of QGIS binaries failed for unknown reasons", file=sys.stderr)  # noqa: T201
     return "failed"
 
 
