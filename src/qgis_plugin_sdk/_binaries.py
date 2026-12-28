@@ -74,6 +74,8 @@ def provide_binaries() -> Path:
     uri = r"https://dl4.qgis.org/downloads/QGIS-OSGeo4W-4.4.0-1.msi"
     cache = Path(__file__).parent / "binary_cache"
     cache.mkdir(parents=True, exist_ok=True)
+    # TODO: check for success_marker before locking AND after locking. Only write a lock when setup is not already done.
+    #       Only import the lock and other things if they are actually required. Import in method with documentation comment!
     with FileLock(cache / "binary_cache.lock"):
         success_marker = cache / ".qgis_provided"
         target = cache / "QGIS"
