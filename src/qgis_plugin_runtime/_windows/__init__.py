@@ -19,7 +19,10 @@ def _provide_binaries() -> Path | Literal["failed"]:
     if success_marker.exists():
         return target
     if failure_marker.exists():
-        print(f"Provision of QGIS binaries failed: {failure_marker.read()}", file=sys.stderr)  # noqa: T201
+        print(
+            f"Provision of QGIS binaries failed: {failure_marker.read_text(encoding='utf-8')}",
+            file=sys.stderr,
+        )  # noqa: T201
         return "failed"
 
     from qgis_plugin_runtime._windows._binaries import conjure
@@ -29,7 +32,10 @@ def _provide_binaries() -> Path | Literal["failed"]:
     if success_marker.exists():
         return target
     if failure_marker.exists():
-        print(f"Provision of QGIS binaries failed: {failure_marker.read()}", file=sys.stderr)  # noqa: T201
+        print(
+            f"Provision of QGIS binaries failed: {failure_marker.read_text(encoding='utf-8')}",
+            file=sys.stderr,
+        )  # noqa: T201
         return "failed"
     print(f"Provision of QGIS binaries failed for unknown reasons", file=sys.stderr)  # noqa: T201
     return "failed"
