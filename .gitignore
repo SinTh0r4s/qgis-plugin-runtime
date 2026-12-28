@@ -10,4 +10,4 @@ wheels/
 .venv
 
 
-src/qgis_plugin_sdk/binary_cache/*
+src/qgis_plugin_runtime/binary_cache/*

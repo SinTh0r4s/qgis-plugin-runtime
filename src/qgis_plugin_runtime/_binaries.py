@@ -74,6 +74,7 @@ def _unpack(msi: Path, cache: Path, target: Path) -> None:
 
 
 def provide_binaries() -> Path:
+    # TODO: add setup failed marker file and disable venv mod + print warning!
     uri = r"https://dl4.qgis.org/downloads/QGIS-OSGeo4W-4.4.0-1.msi"
     cache = Path(__file__).parent / "binary_cache"
     cache.mkdir(parents=True, exist_ok=True)

@@ -4,8 +4,9 @@ import ctypes
 import os
 import sys
 from pathlib import Path
+import site
 
-from qgis_plugin_sdk._binaries import provide_binaries
+from qgis_plugin_runtime._binaries import provide_binaries
 
 
 def _extend_path(dll_dirs: list[Path]) -> None:
@@ -65,8 +66,7 @@ def setup() -> None:
         qgis / "apps" / "Python312" / "Lib" / "site-packages",
     ]
     for folder in lib_dirs:
-        if str(folder) not in sys.path:
-            sys.path.append(str(folder.resolve()))
+        site.addsitedir(str(folder.resolve()))
 
     dll_dirs = [
         qgis / "apps" / "qgis" / "bin",

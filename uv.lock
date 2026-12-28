@@ -40,7 +40,7 @@ wheels = [
 ]
 
 [[package]]
-name = "qgis-plugin-sdk"
+name = "qgis-plugin-runtime"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
