@@ -113,6 +113,10 @@ cmd = "coverage html $POE_EXTRA_ARGS"
 help = "Opens the HTML report"
 cmd = 'python -c "import pathlib, webbrowser; webbrowser.open(pathlib.Path(\"htmlcov/index.html\").resolve().as_uri())"'
 
+[tool.poe.tasks.pre-commit]
+cmd = "uvx --with pre-commit-uv pre-commit $POE_EXTRA_ARGS"
+executor = "simple"
+
 [tool.poe.tasks.test-setup]
 cmd = 'python -c "from qgis.core import Qgis; print(Qgis.version())"'
 
