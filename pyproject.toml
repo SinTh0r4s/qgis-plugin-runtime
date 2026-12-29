@@ -97,6 +97,9 @@ addopts = ["-v", "--ignore-glob=*qgis_cache"]
 
 [tool.coverage.run]
 branch = true
+omit = [
+    "*/qgis-plugin-runtime/Cache/*",  # Ignore user scope cache directory
+]
 
 [tool.coverage.report]
 skip_covered = true
