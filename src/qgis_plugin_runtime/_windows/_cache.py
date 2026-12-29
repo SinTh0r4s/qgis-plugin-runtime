@@ -118,6 +118,7 @@ class Cache(AbstractContextManager["Cache"]):
         option = self._distribution_options.qgis_options[qgis_version]
 
         target = self._path / f"QGIS-{option.qgis_version}"
+        target.mkdir(parents=True, exist_ok=True)
         match self._binaries_from_msi(option.uri, target):
             case Ok("stored-in-target"):
                 self._status.default[option.qgis_version] = ProvidedDefault(
@@ -147,6 +148,7 @@ class Cache(AbstractContextManager["Cache"]):
         # There is an incredibly unlike chance that collisions will mess with existing other installs, but the chance is
         # so low I accept it. Most users won't even install a single custom distro.
         target = self._path / f"QGIS-{hex(key)[0:8]}"
+        target.mkdir(parents=True, exist_ok=True)
         match self._binaries_from_msi(uri, target):
             case Ok("stored-in-target"):
                 self._status.custom[key] = ProvidedCustom(qgis_version=qgis_version, uri=uri, path=target)
@@ -170,6 +172,7 @@ class Cache(AbstractContextManager["Cache"]):
             return Ok(result)
         return self.install_default(qgis_version)
 
+    @propagate
     def use_latest(self) -> Result[Path, UnableToProvide]:
         result = self.select_latest_installed().unwrap()
         if isinstance(result, Path):
@@ -179,6 +182,7 @@ class Cache(AbstractContextManager["Cache"]):
         selected_qgis_version = max(option.qgis_version for option in self._distribution_options.qgis_options.values())
         return self.install_default(selected_qgis_version)
 
+    @propagate
     def use_custom_override(self, qgis_version: Version, uri: AnyUrl) -> Result[Path, UnableToProvide]:
         result = self.select_custom_override(qgis_version, uri).unwrap()
         if isinstance(result, Path):
