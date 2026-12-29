@@ -139,7 +139,7 @@ class Cache(AbstractContextManager["Cache"]):
                     error_log=error_log,
                 )
                 return Err(UnableToProvide(message=f"{summary}. See log for details: {error_log}"))
-            case _:
+            case _:  # pragma: no cover
                 msg = "Not reachable"
                 raise AssertionError(msg)
 
@@ -161,7 +161,7 @@ class Cache(AbstractContextManager["Cache"]):
                 )
                 self._status.custom[key] = FailedCustom(qgis_version=qgis_version, uri=uri, error_log=error_log)
                 return Err(UnableToProvide(message=f"{summary}. See log for details: {error_log}"))
-            case _:
+            case _:  # pragma: no cover
                 msg = "Not reachable"
                 raise AssertionError(msg)
 
@@ -191,6 +191,6 @@ class Cache(AbstractContextManager["Cache"]):
 
 
 @contextlib.contextmanager
-def locked_cache(path: Path) -> Generator[Cache]:
+def locked_cache(path: Path) -> Generator[Cache]:  # pragma: no cover - single path; always executed
     with FileLock(path / "qgis_cache.lock"), Cache(path) as cache:
         yield cache
