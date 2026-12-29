@@ -12,3 +12,9 @@ wheels/
 
 src/qgis_plugin_runtime/_windows/qgis_cache/*
 .coverage
+
+# PyCharm: share only the tool and inspection settings
+.idea/*
+!.idea/inspectionProfiles/
+!.idea/pyLspTools.xml
+!.idea/vcs.xml
