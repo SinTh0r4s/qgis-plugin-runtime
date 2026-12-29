@@ -1,11 +1,15 @@
+from __future__ import annotations
+
 import tomllib
-from pathlib import Path
-from typing import ClassVar, Literal
+from typing import TYPE_CHECKING, ClassVar, Literal
 
 from pydantic import AnyUrl, BaseModel, ConfigDict, Field, ValidationError
 from typani import Err, Ok, Result, propagate
 
 from qgis_plugin_runtime._version import Version
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class QgisVersionPin(BaseModel):

@@ -2,6 +2,8 @@
 
 # pragma: exclude file - only platform filter and entry point
 
+from __future__ import annotations
+
 import sys
 from pathlib import Path
 

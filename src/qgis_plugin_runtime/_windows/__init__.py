@@ -1,5 +1,7 @@
 # pragma: exclude file - windows configuration either works or it doesn't; tested by integration test
 
+from __future__ import annotations
+
 import ctypes
 import os
 import site

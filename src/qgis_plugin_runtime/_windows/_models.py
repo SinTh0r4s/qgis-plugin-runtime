@@ -1,13 +1,17 @@
+from __future__ import annotations
+
 import hashlib
 import json
-from collections.abc import Hashable
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import AnyUrl, BaseModel, Field
 
 from qgis_plugin_runtime._dict_stored_as_list import DictStoredAsList, HasPrimaryKey
 from qgis_plugin_runtime._version import Version
+
+if TYPE_CHECKING:
+    from collections.abc import Hashable
 
 
 class DistributionOption(BaseModel, HasPrimaryKey):

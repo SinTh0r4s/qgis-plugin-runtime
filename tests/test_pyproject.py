@@ -1,4 +1,6 @@
-from pathlib import Path
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -10,6 +12,9 @@ from qgis_plugin_runtime._pyproject import (
     load_pyproject_table,
 )
 from qgis_plugin_runtime._version import Version
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 @pytest.fixture

@@ -1,10 +1,10 @@
+from __future__ import annotations
+
 import contextlib
 import sys
-from collections.abc import Generator
 from contextlib import AbstractContextManager
 from pathlib import Path
-from types import TracebackType
-from typing import Final, Literal, Self, override
+from typing import TYPE_CHECKING, Final, Literal, Self, override
 
 from filelock import FileLock
 from pydantic import AnyUrl, BaseModel
@@ -28,6 +28,10 @@ from qgis_plugin_runtime._windows._models import (
     load_distribution_options,
     write_cache_status,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
+    from types import TracebackType
 
 _CACHE_STATUS_FILENAME: Final[str] = ".qgis-cache"
 
