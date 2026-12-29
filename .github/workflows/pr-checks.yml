@@ -16,13 +16,13 @@ jobs:
         include:
           - task: format --check
             label: format
-          - test: lint
+          - task: lint
             label: lint
-          - test: type
+          - task: type
             label: type check
-          - test: test
+          - task: test
             label: unit-tests
-          - test: coverage --fail-under=100
+          - task: coverage --fail-under=100
             label: coverage check
     env:
       # Test the sources without installing the package. Its .pth file would otherwise
