@@ -3,6 +3,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import tempfile
+from collections.abc import Callable
 
 # import urllib.request
 from pathlib import Path
@@ -10,6 +11,8 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel
 from typani import Err, Ok, Result, propagate
+
+from qgis_plugin_runtime._function_interface import implements
 
 if TYPE_CHECKING:
     from pydantic import AnyUrl
@@ -81,7 +84,13 @@ def _unpack(msi: Path, unpack_cache: Path) -> Result[Path, BinaryError]:
     return Ok(folders[0])
 
 
+type BinaryProvider = Callable[
+    [AnyUrl, Path], Result[Literal["stored-in-target"], BinaryError]
+]
+
+
 @propagate
+@implements[BinaryProvider]
 def binaries_from_msi(
     uri: AnyUrl, target: Path
 ) -> Result[Literal["stored-in-target"], BinaryError]:

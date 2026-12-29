@@ -5,63 +5,14 @@ import sys
 from pathlib import Path
 
 from platformdirs import user_cache_path
-from pydantic import AnyUrl
-from typani import Err, Ok, Result, propagate
+from typani import Err, Result
 
 from qgis_plugin_runtime._pyproject import PyProjectTable, QgisVersionPin
 from qgis_plugin_runtime._version import Version
-from qgis_plugin_runtime._windows._cache import Cache, UnableToProvide, locked_cache
-from qgis_plugin_runtime._windows._models import (
-    DistributionOptions,
-    load_distribution_options,
-)
+from qgis_plugin_runtime._windows._cache import UnableToProvide, locked_cache
 
 
-def _load_distribution_options() -> DistributionOptions:
-    return load_distribution_options(
-        Path(__file__).parent / "distribution_options.json"
-    )
-
-
-def _provide_binaries(config: PyProjectTable) -> Result[Path, UnableToProvide]:  # noqa: C901
-    @propagate
-    def use_pinned(
-        cache: Cache, qgis_version: Version
-    ) -> Result[Path, UnableToProvide]:
-        result = cache.use_pinned_version(qgis_version).unwrap()
-        if isinstance(result, Path):
-            return Ok(result)
-        options = _load_distribution_options()
-        if qgis_version not in options.qgis_options:
-            return Err(
-                UnableToProvide(
-                    message=f"Requested QGIS version {qgis_version} not available (yet). Consider a URI override"
-                )
-            )
-        return cache.install_default(options.qgis_options[qgis_version])
-
-    @propagate
-    def use_custom(
-        cache: Cache, qgis_version: Version, uri: AnyUrl
-    ) -> Result[Path, UnableToProvide]:
-        result = cache.use_custom_override(qgis_version, uri).unwrap()
-        if isinstance(result, Path):
-            return Ok(result)
-        return cache.install_custom(qgis_version, uri)
-
-    @propagate
-    def use_latest(cache: Cache) -> Result[Path, UnableToProvide]:
-        result = cache.use_latest().unwrap()
-        if isinstance(result, Path):
-            return Ok(result)
-        options = _load_distribution_options()
-        if len(options.qgis_options) == 0:
-            return Err(UnableToProvide(message="No QGIS distribution configured"))
-        selected_qgis_version = max(
-            option.qgis_version for option in options.qgis_options.values()
-        )
-        return cache.install_default(options.qgis_options[selected_qgis_version])
-
+def _provide_binaries(config: PyProjectTable) -> Result[Path, UnableToProvide]:
     cache_path = (
         Path(__file__).parent / "qgis_cache"
         if config.cache_scope == "venv"
@@ -70,12 +21,14 @@ def _provide_binaries(config: PyProjectTable) -> Result[Path, UnableToProvide]: 
     cache_path.mkdir(parents=True, exist_ok=True)
     with locked_cache(cache_path) as cache:
         if isinstance(config.qgis_pin, Version):
-            return use_pinned(cache, config.qgis_pin)
+            return cache.use_pinned(config.qgis_pin)
         if isinstance(config.qgis_pin, QgisVersionPin):
             if config.qgis_pin.uri is None:
-                return use_pinned(cache, config.qgis_pin.qgis_version)
-            return use_custom(cache, config.qgis_pin.qgis_version, config.qgis_pin.uri)
-        return use_latest(cache)
+                return cache.use_pinned(config.qgis_pin.qgis_version)
+            return cache.use_custom_override(
+                config.qgis_pin.qgis_version, config.qgis_pin.uri
+            )
+        return cache.use_latest()
 
 
 def _extend_path(dll_dirs: list[Path]) -> None:

@@ -24,7 +24,8 @@ class Version(BaseModel):
         match = _PATTERN.fullmatch(value) if isinstance(value, str) else None
         if match is None:
             raise PydanticCustomError(
-                "version", 'must be a version in quotes, such as "4.4.0"'  # noqa: EM101
+                "version",  # noqa: EM101
+                'must be a version in quotes, such as "4.4.0"',
             )
         return match.groupdict()
 
