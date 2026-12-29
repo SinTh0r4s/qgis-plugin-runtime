@@ -140,6 +140,10 @@ executor = "simple"
 executor = "simple"
 cmd = 'uv run --with-editable . python -c "from qgis.core import Qgis; print(f\"Success: loaded QGIS {Qgis.version()}\")"'
 
+[tool.poe.tasks.update-distributions]
+help = "Adds new QGIS 4 releases to distribution_options.json (only additions, Windows only, downloads several hundred MB per release)"
+cmd = "python update_distribution_options.py"
+
 [tool.pytest]
 pythonpath = ["src"]
 testpaths = ["tests"]

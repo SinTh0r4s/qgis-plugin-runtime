@@ -2,6 +2,46 @@
   "comment": "Downloads can be found here: https://qgis.org/downloads-list/ - avoid the grids installer as they ship tons of data and make the setup unnecessarily slow!",
   "qgis_options": [
     {
+      "qgis_version": "4.0.0",
+      "python_version": "3.12.13",
+      "uri": "https://qgis.org/downloads/QGIS-OSGeo4W-4.0.0-1.msi"
+    },
+    {
+      "qgis_version": "4.0.1",
+      "python_version": "3.12.13",
+      "uri": "https://qgis.org/downloads/QGIS-OSGeo4W-4.0.1-1.msi"
+    },
+    {
+      "qgis_version": "4.0.2",
+      "python_version": "3.12.13",
+      "uri": "https://qgis.org/downloads/QGIS-OSGeo4W-4.0.2-1.msi"
+    },
+    {
+      "qgis_version": "4.0.3",
+      "python_version": "3.12.13",
+      "uri": "https://qgis.org/downloads/QGIS-OSGeo4W-4.0.3-1.msi"
+    },
+    {
+      "qgis_version": "4.2.0",
+      "python_version": "3.12.13",
+      "uri": "https://qgis.org/downloads/QGIS-OSGeo4W-4.2.0-1.msi"
+    },
+    {
+      "qgis_version": "4.2.1",
+      "python_version": "3.12.13",
+      "uri": "https://qgis.org/downloads/QGIS-OSGeo4W-4.2.1-1.msi"
+    },
+    {
+      "qgis_version": "4.2.2",
+      "python_version": "3.12.14",
+      "uri": "https://qgis.org/downloads/QGIS-OSGeo4W-4.2.2-1.msi"
+    },
+    {
+      "qgis_version": "4.2.3",
+      "python_version": "3.12.15",
+      "uri": "https://qgis.org/downloads/QGIS-OSGeo4W-4.2.3-2.msi"
+    },
+    {
       "qgis_version": "4.4.0",
       "python_version": "3.12.16",
       "uri": "https://qgis.org/downloads/QGIS-OSGeo4W-4.4.0-1.msi"
