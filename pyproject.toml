@@ -155,6 +155,7 @@ omit = [
 skip_covered = true
 exclude_also = [
     '\A(?s:.*# pragma: exclude file.*)\Z',
+    "@abstractmethod",
 ]
 omit = [
     "tests/**/*",

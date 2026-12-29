@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import sys
+from abc import ABC, abstractmethod
 from collections.abc import Callable
 from contextlib import AbstractContextManager
 from pathlib import Path
@@ -42,7 +43,21 @@ class UnableToProvide(BaseModel):
     message: str
 
 
-class Cache(AbstractContextManager["Cache"]):
+class CacheABC(ABC):
+    @abstractmethod
+    def use_pinned(self, qgis_version: Version) -> Result[Path, UnableToProvide]:
+        raise NotImplementedError
+
+    @abstractmethod
+    def use_latest(self) -> Result[Path, UnableToProvide]:
+        raise NotImplementedError
+
+    @abstractmethod
+    def use_custom_override(self, qgis_version: Version, uri: AnyUrl) -> Result[Path, UnableToProvide]:
+        raise NotImplementedError
+
+
+class Cache(AbstractContextManager[CacheABC], CacheABC):
     def __init__(
         self,
         path: Path,
@@ -172,6 +187,7 @@ class Cache(AbstractContextManager["Cache"]):
                 raise AssertionError(msg)
 
     @propagate
+    @override
     def use_pinned(self, qgis_version: Version) -> Result[Path, UnableToProvide]:
         result = self.select_pinned_version(qgis_version).unwrap()
         if isinstance(result, Path):
@@ -179,6 +195,7 @@ class Cache(AbstractContextManager["Cache"]):
         return self.install_default(qgis_version)
 
     @propagate
+    @override
     def use_latest(self) -> Result[Path, UnableToProvide]:
         result = self.select_latest_installed().unwrap()
         if isinstance(result, Path):
@@ -189,6 +206,7 @@ class Cache(AbstractContextManager["Cache"]):
         return self.install_default(selected_qgis_version)
 
     @propagate
+    @override
     def use_custom_override(self, qgis_version: Version, uri: AnyUrl) -> Result[Path, UnableToProvide]:
         result = self.select_custom_override(qgis_version, uri).unwrap()
         if isinstance(result, Path):
@@ -196,7 +214,7 @@ class Cache(AbstractContextManager["Cache"]):
         return self.install_custom(qgis_version, uri)
 
 
-type CacheProvider = Callable[[Path], AbstractContextManager[Cache]]
+type CacheProvider = Callable[[Path], AbstractContextManager[CacheABC]]
 
 
 @implements[CacheProvider]

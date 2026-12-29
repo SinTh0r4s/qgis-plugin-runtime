@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from platformdirs import user_cache_path
 from typani import Err
 
 from qgis_plugin_runtime._windows._provide import provide_binaries
@@ -63,7 +64,12 @@ def _set_variables(qgis: Path) -> None:
 
 
 def setup_windows(config: PyProjectTable) -> None:
-    result = provide_binaries(config)
+    cache_path = (
+        Path(__file__).parent / "qgis_cache"
+        if config.cache_scope == "venv"
+        else user_cache_path("qgis-plugin-runtime", appauthor=False)
+    )
+    result = provide_binaries(cache_path, config)
     if isinstance(result, Err):
         print(  # noqa: T201
             f"Could not link venv to QGIS binaries!\n{result.err.message}",
