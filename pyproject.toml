@@ -138,7 +138,7 @@ executor = "simple"
 
 [tool.poe.tasks.test-setup]
 executor = "simple"
-cmd = 'uv run --with-editable . python -c "from qgis.core import Qgis; print(Qgis.version())"'
+cmd = 'uv run --with-editable . python -c "from qgis.core import Qgis; print(f\"Success: loaded QGIS {Qgis.version()}\")"'
 
 [tool.pytest]
 pythonpath = ["src"]
