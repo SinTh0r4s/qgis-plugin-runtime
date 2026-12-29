@@ -1,0 +1,27 @@
+repos:
+  - repo: local
+    hooks:
+      - id: format
+        name: format
+        entry: poe format --check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: lint
+        name: lint
+        entry: poe lint
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: type
+        name: type check
+        entry: poe type
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: test
+        name: unit-tests with coverage
+        entry: poe verify-coverage
+        language: system
+        pass_filenames: false
+        always_run: true

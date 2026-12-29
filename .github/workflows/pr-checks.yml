@@ -22,7 +22,7 @@ jobs:
             label: type check
           - task: test
             label: unit-tests
-          - task: test && poe coverage --fail-under=100
+          - task: verify-coverage
             label: coverage check
     steps:
       - uses: actions/checkout@v7

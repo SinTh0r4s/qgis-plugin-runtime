@@ -117,6 +117,10 @@ cmd = "coverage html $POE_EXTRA_ARGS"
 help = "Opens the HTML report"
 cmd = 'python -c "import pathlib, webbrowser; webbrowser.open(pathlib.Path(\"htmlcov/index.html\").resolve().as_uri())"'
 
+[tool.poe.tasks.verify-coverage]
+help = "Run unit tests and require 100% coverage"
+sequence = ["test", "coverage --fail-under=100"]
+
 [tool.poe.tasks.pre-commit]
 cmd = "uvx --with pre-commit-uv pre-commit $POE_EXTRA_ARGS"
 executor = "simple"
