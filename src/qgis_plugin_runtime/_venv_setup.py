@@ -30,4 +30,10 @@ def setup() -> None:
         raise NotImplementedError
 
 
-setup()
+def _is_uv_query() -> bool:
+    """Purely cosmetic: uv inspects new environments with a hidden Python, where nobody would see the progress bar."""
+    return any("get_interpreter_info" in argument for argument in sys.orig_argv)
+
+
+if not _is_uv_query():
+    setup()

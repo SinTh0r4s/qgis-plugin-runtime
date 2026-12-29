@@ -1,15 +1,18 @@
+# pragma: exclude file - windows download either works or it doesn't; tested by integration test
+
 from __future__ import annotations
 
 import shutil
 import subprocess
 import tempfile
 from collections.abc import Callable
-
-# import urllib.request
+from http.client import HTTPException, HTTPResponse
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Final, Literal, cast
+from urllib.request import urlopen
 
 from pydantic import BaseModel
+from tqdm import tqdm
 from typani import Err, Ok, Result, propagate
 
 from qgis_plugin_runtime._function_interface import implements
@@ -17,47 +20,36 @@ from qgis_plugin_runtime._function_interface import implements
 if TYPE_CHECKING:
     from pydantic import AnyUrl
 
-# TODO: use twdm instead. no spinner needed
-# from rich.console import Console
-# from rich.progress import wrap_file
-
-
-# def _real_download(uri: str, target: Path) -> None:
-#    target.parent.mkdir(parents=True, exist_ok=True)
-#    partial = target.with_name(target.name + ".part")
-
-#    with urllib.request.urlopen(uri) as response:
-#        size = int(response.headers.get("Content-Length", 0))
-#        with (
-#            wrap_file(
-#                response,
-#                total=size,
-#                description="Downloading QGIS",
-#                console=Console(stderr=True),
-#            ) as source,
-#            partial.open("wb") as file,
-#        ):
-#            shutil.copyfileobj(source, file, length=1024 * 1024)
-
-#    partial.replace(target)
-
 
 class BinaryError(BaseModel):
     summary: str
     details: str | None = None
 
 
+_BAR_FORMAT: Final[str] = "{desc}: {percentage:3.0f}%|{bar}| {n_fmt}B/{total_fmt}B [{elapsed}<{remaining}, {rate_fmt}]"
+
+
 def _download(uri: AnyUrl, store_in: Path) -> Result[Path, BinaryError]:
-    # TODO: implement actual download into tempfile
-    target = Path(r"C:\Users\Sinthoras\Downloads\QGIS-OSGeo4W-4.4.0-1.msi")
-    print(f"Ignoring {uri}, {store_in} and using {target} instead")  # noqa: T201
-    return Ok(target)
-    # return Err(BinaryError(summary="Failed to download QGIS .msi distributable"))
+    store_in.mkdir(parents=True, exist_ok=True)
+    target = store_in / Path(uri.path or "").name
+    error: Result[Path, BinaryError] = Err(BinaryError(summary="Failed to download QGIS .msi distributable"))
+    try:
+        with cast("HTTPResponse", urlopen(str(uri), timeout=30)) as response, target.open("wb") as file:  # noqa: S310
+            size = int(response.headers.get("Content-Length", 0))
+            with tqdm(
+                total=size, desc=f"Downloading {target.name}", unit="B", unit_scale=True, bar_format=_BAR_FORMAT
+            ) as bar:
+                while chunk := response.read(1024 * 1024):
+                    _ = bar.update(file.write(chunk))
+    except (OSError, HTTPException):
+        return error
+    return error if bar.n < size else Ok(target)
 
 
 def _unpack(msi: Path, unpack_cache: Path) -> Result[Path, BinaryError]:
     # MSI has a hard path length limit. Make sure the unpack_cache has a sufficiently short path!
     log_file = unpack_cache / "qgis-unpack.log"
+    print(f"Unpacking {msi.name}. This will take a few minutes...")  # noqa: T201
     result = subprocess.run(  # noqa: S603
         f'msiexec /a "{msi.resolve()}" /qb- TARGETDIR="{unpack_cache.resolve()}" /l*v "{log_file.resolve()}"',
         check=False,
@@ -68,7 +60,7 @@ def _unpack(msi: Path, unpack_cache: Path) -> Result[Path, BinaryError]:
         return Err(
             BinaryError(
                 summary="QGIS .msi unpacking failed",
-                details=f"Log from msiexec:\n{log_file.read_text(encoding='utf-8')}",
+                details=f"Log from msiexec:\n{log_file.read_text(encoding='utf-16')}",
             )
         )
 
@@ -90,10 +82,9 @@ type BinaryProvider = Callable[[AnyUrl, Path], Result[Literal["stored-in-target"
 @propagate
 @implements[BinaryProvider]
 def binaries_from_msi(uri: AnyUrl, target: Path) -> Result[Literal["stored-in-target"], BinaryError]:
-    with tempfile.TemporaryDirectory() as tmpdir:
-        tmp = Path(tmpdir)
-        msi = _download(uri, tmp).unwrap()
-        binaries = _unpack(msi, tmp).unwrap()
+    with tempfile.TemporaryDirectory() as download_dir, tempfile.TemporaryDirectory() as unpack_dir:
+        msi = _download(uri, Path(download_dir)).unwrap()
+        binaries = _unpack(msi, Path(unpack_dir)).unwrap()
         if target.exists():
             shutil.rmtree(target)
         target.parent.mkdir(parents=True, exist_ok=True)

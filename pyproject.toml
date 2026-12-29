@@ -12,6 +12,7 @@ dependencies = [
     "filelock>=4.7.0",
     "platformdirs>=4.16.0",
     "pydantic>=2.14.4",
+    "tqdm>=4.70.2",
     "typani>=0.2.3",
 ]
 
