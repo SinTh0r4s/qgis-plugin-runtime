@@ -91,7 +91,10 @@ def test_latest_prefers_newest_installed_version(tmp_path: Path) -> None:
 
 
 def test_latest_needs_a_configured_version(tmp_path: Path) -> None:
-    assert create_cache(tmp_path, installing_provider).use_latest().unwrap_err().message == "No QGIS distribution configured"
+    assert (
+        create_cache(tmp_path, installing_provider).use_latest().unwrap_err().message
+        == "No QGIS distribution configured"
+    )
 
 
 def test_unchanged_cache_is_not_written(tmp_path: Path) -> None:

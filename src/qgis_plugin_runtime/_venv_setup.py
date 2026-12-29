@@ -2,8 +2,8 @@
 
 # pragma: exclude file - only platform filter and entry point
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from typani import Err
 
