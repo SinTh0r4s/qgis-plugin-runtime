@@ -7,31 +7,14 @@ import os
 import site
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from platformdirs import user_cache_path
-from typani import Err, Result
+from typani import Err
 
-from qgis_plugin_runtime._pyproject import PyProjectTable, QgisVersionPin
-from qgis_plugin_runtime._version import Version
-from qgis_plugin_runtime._windows._cache import UnableToProvide, locked_cache
+from qgis_plugin_runtime._windows._provide import provide_binaries
 
-
-# TODO: move out of here. It contains branches that should be tested
-def _provide_binaries(config: PyProjectTable) -> Result[Path, UnableToProvide]:
-    cache_path = (
-        Path(__file__).parent / "qgis_cache"
-        if config.cache_scope == "venv"
-        else user_cache_path("qgis-plugin-runtime", appauthor=False)
-    )
-    cache_path.mkdir(parents=True, exist_ok=True)
-    with locked_cache(cache_path) as cache:
-        if isinstance(config.qgis_pin, Version):
-            return cache.use_pinned(config.qgis_pin)
-        if isinstance(config.qgis_pin, QgisVersionPin):
-            if config.qgis_pin.uri is None:
-                return cache.use_pinned(config.qgis_pin.qgis_version)
-            return cache.use_custom_override(config.qgis_pin.qgis_version, config.qgis_pin.uri)
-        return cache.use_latest()
+if TYPE_CHECKING:
+    from qgis_plugin_runtime._pyproject import PyProjectTable
 
 
 def _extend_path(dll_dirs: list[Path]) -> None:
@@ -80,7 +63,7 @@ def _set_variables(qgis: Path) -> None:
 
 
 def setup_windows(config: PyProjectTable) -> None:
-    result = _provide_binaries(config)
+    result = provide_binaries(config)
     if isinstance(result, Err):
         print(  # noqa: T201
             f"Could not link venv to QGIS binaries!\n{result.err.message}",

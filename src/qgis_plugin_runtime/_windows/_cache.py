@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import sys
+from collections.abc import Callable
 from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal, Self, override
@@ -10,6 +11,7 @@ from filelock import FileLock
 from pydantic import AnyUrl, BaseModel
 from typani import Err, Ok, Result, propagate
 
+from qgis_plugin_runtime._function_interface import implements
 from qgis_plugin_runtime._version import Version
 from qgis_plugin_runtime._windows._binaries import (
     BinaryError,
@@ -194,6 +196,10 @@ class Cache(AbstractContextManager["Cache"]):
         return self.install_custom(qgis_version, uri)
 
 
+type CacheProvider = Callable[[Path], AbstractContextManager[Cache]]
+
+
+@implements[CacheProvider]
 @contextlib.contextmanager
 def locked_cache(path: Path) -> Generator[Cache]:  # pragma: no cover - single path; always executed
     with FileLock(path / "qgis_cache.lock"), Cache(path) as cache:

@@ -11,9 +11,6 @@ from typani import Err
 
 from qgis_plugin_runtime._pyproject import load_config
 
-# TODO: - tests
-#       - python version checks
-
 
 def setup() -> None:
     result = load_config(Path.cwd())
