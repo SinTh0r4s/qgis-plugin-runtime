@@ -8,8 +8,8 @@ requires-python = "==3.12.*"
 dependencies = [
     "filelock>=4.7.0",
     "platformdirs>=4.16.0",
-    "poltergeist>=0.10.0",
     "pydantic>=2.14.4",
+    "typani>=0.2.3",
 ]
 
 [dependency-groups]
@@ -46,6 +46,13 @@ exclude = ["src/qgis_plugin_runtime/_windows/qgis_cache"]
 
 [tool.poe]
 executor = "uv"
+
+[tool.poe.tasks]
+format = "ruff format"
+check = "ruff check"
+fix = "ruff check --fix"
+fix-unsafe = "ruff check --fix-unsafe"
+type = "basedpyright"
 
 [tool.poe.tasks.test-setup]
 cmd = 'python -c "from qgis.core import Qgis; print(Qgis.version())"'

@@ -1,18 +1,16 @@
-"""This file is executed every time the venv is loaded. It provides runtime dependencies to run QGIS plugins standalone"""
-
 import ctypes
 import os
 import site
 import sys
 from pathlib import Path
-from typing import Literal
 
 from platformdirs import user_cache_path
 from pydantic import AnyUrl
+from typani import Err, Ok, Result, propagate
 
 from qgis_plugin_runtime._pyproject import PyProjectTable, QgisVersionPin
 from qgis_plugin_runtime._version import Version
-from qgis_plugin_runtime._windows._cache import Cache
+from qgis_plugin_runtime._windows._cache import Cache, UnableToProvide, locked_cache
 from qgis_plugin_runtime._windows._models import (
     DistributionOptions,
     load_distribution_options,
@@ -25,66 +23,44 @@ def _load_distribution_options() -> DistributionOptions:
     )
 
 
-def _provide_binaries(config: PyProjectTable) -> Path | Literal["failed"]:  # noqa: C901
-    def use_pinned(cache: Cache, qgis_version: Version) -> Path | Literal["failed"]:
-        path_result = cache.use_pinned_version(qgis_version)
-        if (err := path_result.err()) is not None:
-            print(err.message, file=sys.stderr)  # noqa: T201
-            return "failed"
-        path = path_result.unwrap()
-        if path == "not-installed":
-            options = _load_distribution_options()
-            if qgis_version not in options.qgis_options:
-                print(  # noqa: T201
-                    f"Requested QGIS version {qgis_version} not available (yet). Consider a URI override",
-                    file=sys.stderr,
+def _provide_binaries(config: PyProjectTable) -> Result[Path, UnableToProvide]:  # noqa: C901
+    @propagate
+    def use_pinned(
+        cache: Cache, qgis_version: Version
+    ) -> Result[Path, UnableToProvide]:
+        result = cache.use_pinned_version(qgis_version).unwrap()
+        if isinstance(result, Path):
+            return Ok(result)
+        options = _load_distribution_options()
+        if qgis_version not in options.qgis_options:
+            return Err(
+                UnableToProvide(
+                    message=f"Requested QGIS version {qgis_version} not available (yet). Consider a URI override"
                 )
-                return "failed"
-            path_result = cache.install_default(options.qgis_options[qgis_version])
-            if (err := path_result.err()) is not None:
-                print(err.message, file=sys.stderr)  # noqa: T201
-                return "failed"
-            path = path_result.unwrap()
-        return path
+            )
+        return cache.install_default(options.qgis_options[qgis_version])
 
+    @propagate
     def use_custom(
         cache: Cache, qgis_version: Version, uri: AnyUrl
-    ) -> Path | Literal["failed"]:
-        path_result = cache.use_custom_override(qgis_version, uri)
-        if (err := path_result.err()) is not None:
-            print(err.message, file=sys.stderr)  # noqa: T201
-            return "failed"
-        path = path_result.unwrap()
-        if path == "not-installed":
-            path_result = cache.install_custom(qgis_version, uri)
-            if (err := path_result.err()) is not None:
-                print(err.message, file=sys.stderr)  # noqa: T201
-                return "failed"
-            path = path_result.unwrap()
-        return path
+    ) -> Result[Path, UnableToProvide]:
+        result = cache.use_custom_override(qgis_version, uri).unwrap()
+        if isinstance(result, Path):
+            return Ok(result)
+        return cache.install_custom(qgis_version, uri)
 
-    def use_latest(cache: Cache) -> Path | Literal["failed"]:
-        path_result = cache.use_latest()
-        if (err := path_result.err()) is not None:
-            print(err.message, file=sys.stderr)  # noqa: T201
-            return "failed"
-        path = path_result.unwrap()
-        if path == "not-installed":
-            options = _load_distribution_options()
-            if len(options.qgis_options) == 0:
-                print("No QGIS distribution configured")  # noqa: T201
-                return "failed"
-            selected_qgis_version = max(
-                option.qgis_version for option in options.qgis_options.values()
-            )
-            path_result = cache.install_default(
-                options.qgis_options[selected_qgis_version]
-            )
-            if (err := path_result.err()) is not None:
-                print(err.message, file=sys.stderr)  # noqa: T201
-                return "failed"
-            path = path_result.unwrap()
-        return path
+    @propagate
+    def use_latest(cache: Cache) -> Result[Path, UnableToProvide]:
+        result = cache.use_latest().unwrap()
+        if isinstance(result, Path):
+            return Ok(result)
+        options = _load_distribution_options()
+        if len(options.qgis_options) == 0:
+            return Err(UnableToProvide(message="No QGIS distribution configured"))
+        selected_qgis_version = max(
+            option.qgis_version for option in options.qgis_options.values()
+        )
+        return cache.install_default(options.qgis_options[selected_qgis_version])
 
     cache_path = (
         Path(__file__).parent / "qgis_cache"
@@ -92,15 +68,13 @@ def _provide_binaries(config: PyProjectTable) -> Path | Literal["failed"]:  # no
         else user_cache_path("qgis-plugin-runtime", appauthor=False)
     )
     cache_path.mkdir(parents=True, exist_ok=True)
-    with Cache(cache_path) as cache:
+    with locked_cache(cache_path) as cache:
         if isinstance(config.qgis_pin, Version):
             return use_pinned(cache, config.qgis_pin)
         if isinstance(config.qgis_pin, QgisVersionPin):
             if config.qgis_pin.uri is None:
                 return use_pinned(cache, config.qgis_pin.qgis_version)
-            return use_custom(
-                cache, config.qgis_pin.qgis_version, config.qgis_pin.uri
-            )
+            return use_custom(cache, config.qgis_pin.qgis_version, config.qgis_pin.uri)
         return use_latest(cache)
 
 
@@ -152,10 +126,14 @@ def _set_variables(qgis: Path) -> None:
 
 
 def setup_windows(config: PyProjectTable) -> None:
-    qgis = _provide_binaries(config)
-
-    if qgis == "failed":
+    result = _provide_binaries(config)
+    if isinstance(result, Err):
+        print(  # noqa: T201
+            f"Could not link venv to QGIS binaries!\n{result.err.message}",
+            file=sys.stderr,
+        )
         return
+    qgis = result.unwrap()
 
     lib_dirs = [
         qgis / "apps" / "qgis" / "python",

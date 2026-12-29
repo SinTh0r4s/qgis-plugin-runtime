@@ -7,6 +7,7 @@ from qgis_plugin_runtime._pyproject import load_config
 # TODO: - tests
 #       - python version checks
 
+
 def setup() -> None:
     config = load_config()
     # only import what is required for fast execution. This code is run every single time the venv is set up after all

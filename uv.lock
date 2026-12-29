@@ -58,15 +58,6 @@ wheels = [
 ]
 
 [[package]]
-name = "poltergeist"
-version = "0.10.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f2/62/7e15904842d1e326e02d95373479ccdd5f7464115b1e1afe9af5a31aa313/poltergeist-0.10.0.tar.gz", hash = "sha256:bd9b6fb3d3ec07977ebe81fddd25b05ac21fc07989c7fc7afeb6307be759a0d9", size = 4202, upload-time = "2024-04-21T11:41:21.115Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/bb/a1/61459b824598a13f1f88593895f295f839edd95b969da2540f3b3a93e9d1/poltergeist-0.10.0-py3-none-any.whl", hash = "sha256:c4f73e0265e5b6e87ec43a6e74da620fee0bfb204ebf82dc6dbe6f06591813d3", size = 4503, upload-time = "2024-04-21T11:41:20.024Z" },
-]
-
-[[package]]
 name = "pydantic"
 version = "2.14.4"
 source = { registry = "https://pypi.org/simple" }
@@ -118,8 +109,8 @@ source = { editable = "." }
 dependencies = [
     { name = "filelock" },
     { name = "platformdirs" },
-    { name = "poltergeist" },
     { name = "pydantic" },
+    { name = "typani" },
 ]
 
 [package.dev-dependencies]
@@ -132,8 +123,8 @@ dev = [
 requires-dist = [
     { name = "filelock", specifier = ">=4.7.0" },
     { name = "platformdirs", specifier = ">=4.16.0" },
-    { name = "poltergeist", specifier = ">=0.10.0" },
     { name = "pydantic", specifier = ">=2.14.4" },
+    { name = "typani", specifier = ">=0.2.3" },
 ]
 
 [package.metadata.requires-dev]
@@ -165,6 +156,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/68/99/0965ccbdb7243221b33c89b9a7a4fbe58b3097794eeef86bd38afd405b47/ruff-0.17.8-py3-none-win32.whl", hash = "sha256:50575bffb2dca4d030675804713f9530aa96d5051af66311d42e5d791c80fdbe", size = 10031236, upload-time = "2026-12-17T17:07:16.763Z" },
     { url = "https://files.pythonhosted.org/packages/78/5d/dea1523ad4c93242561f12253f1abf8007da8f065670190e1262fc6144a5/ruff-0.17.8-py3-none-win_amd64.whl", hash = "sha256:8113402adfdac5d658656755bc8c56f457d28a9396aa6668c97d14df7f6a46d2", size = 10492674, upload-time = "2026-12-17T17:07:19.532Z" },
     { url = "https://files.pythonhosted.org/packages/e8/96/70da578a24876784bc3f79f4b7a1fa1b62e223d5583df41edd8794b23929/ruff-0.17.8-py3-none-win_arm64.whl", hash = "sha256:905fbc444636ab1625d9344b7a73053224a1012d18341d589cdce69b8f924c04", size = 9975276, upload-time = "2026-12-17T17:07:22.226Z" },
+]
+
+[[package]]
+name = "typani"
+version = "0.2.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/99/c1/85220e4c9f8f0210eed0d5a23397b0cf1d549f8c493a079f5af80785bf0b/typani-0.2.3.tar.gz", hash = "sha256:25610c3364c705177bfe7d3aaea264f1e5998078300c7a8aa704a86cb5334a9a", size = 77962, upload-time = "2026-09-07T17:48:02.245Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/63/02/3d2afc1c31520b4637d60405c6f67717c1f4c9b3ff49879662d121a7a3a3/typani-0.2.3-py3-none-any.whl", hash = "sha256:9a82de5431b1173b77b068f40308fb2b3705d4f4f48ee85862217a01f2bd680f", size = 58027, upload-time = "2026-09-07T17:47:54.693Z" },
 ]
 
 [[package]]

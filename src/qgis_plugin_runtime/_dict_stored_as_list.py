@@ -48,7 +48,9 @@ def _values(items: dict[Hashable, HasPrimaryKey]) -> list[HasPrimaryKey]:
 
 class _StoredAsList:
     def __get_pydantic_core_schema__(
-        self, source: Any, handler: GetCoreSchemaHandler  # noqa: ANN401
+        self,
+        source: Any,  # noqa: ANN401
+        handler: GetCoreSchemaHandler,
     ) -> CoreSchema:
         _, item_type = get_args(source)  # source is dict[K, T]
         list_schema = core_schema.list_schema(handler.generate_schema(item_type))

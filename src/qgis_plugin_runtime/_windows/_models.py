@@ -26,7 +26,9 @@ class DistributionOptions(BaseModel):
 
 
 def load_distribution_options(path: Path) -> DistributionOptions:
-    return DistributionOptions.model_validate(json.loads(path.read_text(encoding="utf-8")))
+    return DistributionOptions.model_validate(
+        json.loads(path.read_text(encoding="utf-8"))
+    )
 
 
 class _Default(BaseModel, HasPrimaryKey):
