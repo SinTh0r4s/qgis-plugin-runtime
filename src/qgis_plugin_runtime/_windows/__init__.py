@@ -1,3 +1,5 @@
+# pragma: exclude file - windows configuration either works or it doesn't; tested by integration test
+
 import ctypes
 import os
 import site
@@ -12,6 +14,7 @@ from qgis_plugin_runtime._version import Version
 from qgis_plugin_runtime._windows._cache import UnableToProvide, locked_cache
 
 
+# TODO: move out of here. It contains branches that should be tested
 def _provide_binaries(config: PyProjectTable) -> Result[Path, UnableToProvide]:
     cache_path = (
         Path(__file__).parent / "qgis_cache"

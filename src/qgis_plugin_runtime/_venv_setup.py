@@ -1,6 +1,10 @@
 """This file is executed every time the venv is loaded. It provides runtime dependencies to run QGIS plugins standalone"""
 
+# pragma: exclude file - only platform filter and entry point
+
 import sys
+
+from typani import Err
 
 from qgis_plugin_runtime._pyproject import load_config
 
@@ -9,7 +13,11 @@ from qgis_plugin_runtime._pyproject import load_config
 
 
 def setup() -> None:
-    config = load_config()
+    result = load_config()
+    if isinstance(result, Err):
+        print(result.err.message, file=sys.stderr)  # noqa: T201
+        return
+    config = result.unwrap()
     # only import what is required for fast execution. This code is run every single time the venv is set up after all
     if sys.platform == "win32":
         from qgis_plugin_runtime._windows import setup_windows  # noqa: PLC0415

@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import ClassVar, Literal
 
 from pydantic import AnyUrl, BaseModel, ConfigDict, Field, ValidationError
+from typani import Err, Ok, Result, propagate
 
 from qgis_plugin_runtime._version import Version
 
@@ -33,16 +34,18 @@ class PyProjectTable(BaseModel):
     qgis_pin: QgisVersionPin | Version | None = None
 
 
-class PyProjectError(Exception):
-    pass
+class PyProjectError(BaseModel):
+    message: str
 
 
-def load_pyproject_table(path: Path) -> PyProjectTable | PyProjectError:
+def load_pyproject_table(path: Path) -> Result[PyProjectTable, PyProjectError]:
     try:
-        return PyProjectTable.model_validate(
-            tomllib.loads(path.read_text(encoding="utf-8"))
-            .get("tool", {})
-            .get("qgis-plugin-runtime", {})
+        return Ok(
+            PyProjectTable.model_validate(
+                tomllib.loads(path.read_text(encoding="utf-8"))
+                .get("tool", {})
+                .get("qgis-plugin-runtime", {})
+            )
         )
     except ValidationError as error:
         _messages_map = {
@@ -55,9 +58,9 @@ def load_pyproject_table(path: Path) -> PyProjectTable | PyProjectError:
             option = ".".join(str(part) for part in item["loc"])
             message = _messages_map.get(item["type"], item["msg"])
             lines.append(f"  {option}: {message} (got {item['input']!r})")
-        return PyProjectError("\n".join(lines))
+        return Err(PyProjectError(message="\n".join(lines)))
     except Exception as error:  # noqa: BLE001
-        return PyProjectError(f"Invalid pyproject.toml: {error}")
+        return Err(PyProjectError(message=f"Invalid pyproject.toml: {error}"))
 
 
 def find_pyproject_file() -> Path | None:
@@ -70,10 +73,9 @@ def find_pyproject_file() -> Path | None:
     return None
 
 
-def load_config() -> PyProjectTable:
+@propagate
+def load_config() -> Result[PyProjectTable, PyProjectError]:
     pyproject = find_pyproject_file()
     if pyproject is not None:
-        config = load_pyproject_table(pyproject)
-        if isinstance(config, PyProjectTable):
-            return config
-    return PyProjectTable()
+        return load_pyproject_table(pyproject)
+    return Ok(PyProjectTable())
