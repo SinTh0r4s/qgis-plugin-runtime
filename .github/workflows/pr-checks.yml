@@ -18,6 +18,8 @@ jobs:
             label: format
           - task: lint
             label: lint
+          - task: lint-typani
+            label: lint-typani
           - task: type
             label: type check
           - task: test

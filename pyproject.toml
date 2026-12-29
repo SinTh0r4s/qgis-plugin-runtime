@@ -89,6 +89,10 @@ cmd = "ruff format"
 help = "Lints the entire code base with ruff"
 cmd = "ruff check"
 
+[tool.poe.tasks.lint-typani]
+help = "Lints the entire code base with typani to guard against issues with it's functional toolkit"
+cmd = 'typani lint $(git ls-files --cached --others --exclude-standard "*.py")'  # exclude gitignored files; otherwise qgis_cache files will be parsed
+
 [tool.poe.tasks.fix]
 help = "Ruff fixes all safely fixable issues"
 cmd = "ruff check --fix"

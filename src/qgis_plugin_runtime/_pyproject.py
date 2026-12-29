@@ -53,7 +53,7 @@ def load_pyproject_table(path: Path) -> Result[PyProjectTable, PyProjectError]:
             message = _messages_map.get(item["type"], item["msg"])
             lines.append(f"  {option}: {message} (got {item['input']!r})")
         return Err(PyProjectError(message="\n".join(lines)))
-    except Exception as error:  # noqa: BLE001
+    except Exception as error:  # noqa: BLE001# typani: ignore[TYP007]
         return Err(PyProjectError(message=f"Invalid pyproject.toml: {error}"))
 
 
