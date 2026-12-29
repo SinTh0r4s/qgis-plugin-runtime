@@ -35,6 +35,11 @@ def test_orders_versions_as_numbers(older: str, newer: str) -> None:
     assert Version.model_validate(older) < Version.model_validate(newer)
 
 
+def test_rejects_comparison_with_other_types() -> None:
+    with pytest.raises(TypeError, match="another Version"):
+        _ = Version(major=4, minor=2, micro=1) < "4.2.1"
+
+
 def test_equal_versions_have_equal_hashes() -> None:
     version = Version(major=4, minor=2, micro=1)
     same_version = Version(major=4, minor=2, micro=1)

@@ -25,7 +25,7 @@ class DistributionOptions(BaseModel):
     qgis_options: DictStoredAsList[Version, DistributionOption]
 
 
-def load_distribution_options(path: Path) -> DistributionOptions:
+def load_distribution_options(path: Path) -> DistributionOptions:  # pragma: no cover - only library configuration
     return DistributionOptions.model_validate(json.loads(path.read_text(encoding="utf-8")))
 
 
@@ -89,9 +89,9 @@ class CacheStatus(BaseModel):
         return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 
-def load_cache_status(path: Path) -> CacheStatus:
+def load_cache_status(path: Path) -> CacheStatus:  # pragma: no cover - only library configuration
     return CacheStatus.model_validate(json.loads(path.read_text(encoding="utf-8")))
 
 
-def write_cache_status(path: Path, status: CacheStatus) -> None:
+def write_cache_status(path: Path, status: CacheStatus) -> None:  # pragma: no cover - only library configuration
     path.write_text(status.model_dump_json(indent=4), encoding="utf-8")

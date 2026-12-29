@@ -39,7 +39,8 @@ class Version(BaseModel):
 
     def __lt__(self, other: object) -> bool:
         if not isinstance(other, Version):
-            return NotImplemented
+            msg = "Versions can only be compared using another Version object"
+            raise TypeError(msg)
         return self._key() < other._key()
 
     def _key(self) -> tuple[int, int, int]:

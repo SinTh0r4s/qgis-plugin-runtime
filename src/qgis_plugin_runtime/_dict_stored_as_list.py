@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Hashable, Iterable
-from typing import Annotated, Any, get_args
+from typing import Annotated, Any, cast, get_args
 
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import CoreSchema, core_schema
@@ -35,6 +35,11 @@ class HasPrimaryKey(ABC):
     def primary_key(self) -> Hashable: ...
 
 
+def _drop_keys(items: object) -> object:
+    """Let Python code pass a dict. The keys are always rebuilt from the primary keys."""
+    return list(cast("dict[object, object]", items).values()) if isinstance(items, dict) else items
+
+
 def _index(items: list[HasPrimaryKey]) -> dict[Hashable, HasPrimaryKey]:
     return _index_by_key(items, key=lambda item: item.primary_key)
 
@@ -53,7 +58,7 @@ class _StoredAsList:
         list_schema = core_schema.list_schema(handler.generate_schema(item_type))
         return core_schema.no_info_after_validator_function(
             _index,
-            list_schema,
+            core_schema.no_info_before_validator_function(_drop_keys, list_schema),
             serialization=core_schema.plain_serializer_function_ser_schema(_values, return_schema=list_schema),
         )
 
