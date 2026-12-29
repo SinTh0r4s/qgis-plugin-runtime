@@ -77,23 +77,48 @@ reportPrivateUsage = "none"  # reported by ruff
 [tool.poe]
 executor = "uv"
 
-[tool.poe.tasks]
-format = "ruff format"
-check = "ruff check"
-fix = "ruff check --fix"
-fix-unsafe = "ruff check --fix-unsafe"
-type = "basedpyright"
-test = "coverage run -m pytest ."
-coverage-report = "coverage report"
-coverage-html = "coverage html"
-coverage-html-show = 'python -c "import pathlib, webbrowser; webbrowser.open(pathlib.Path(\"htmlcov/index.html\").resolve().as_uri())"'
+[tool.poe.tasks.format]
+help = "Formats the entire code base with ruff"
+cmd = "ruff format $POE_EXTRA_ARGS"
+
+[tool.poe.tasks.lint]
+help = "Lints the entire code base with ruff"
+cmd = "ruff check $POE_EXTRA_ARGS"
+
+[tool.poe.tasks.fix]
+help = "Ruff fixes all safely fixable issues"
+cmd = "ruff check --fix $POE_EXTRA_ARGS"
+
+[tool.poe.tasks.fix-unsafe]
+help = "Ruff fixes issues should work, but have breaking edgecases (risky)"
+cmd = "ruff check --fix --unsafe-fixes $POE_EXTRA_ARGS"
+
+[tool.poe.tasks.type]
+help = "Static type checks via basedpyright"
+cmd = "basedpyright $POE_EXTRA_ARGS"
+
+[tool.poe.tasks.test]
+help = "Run unit tests and collect coverage information"
+cmd = "coverage run -m pytest $POE_EXTRA_ARGS"
+
+[tool.poe.tasks.coverage]
+help = "Show coverage report in terminal"
+cmd = "coverage report $POE_EXTRA_ARGS"
+
+[tool.poe.tasks.coverage-html]
+help = "Renders html coverage report. It will update the existing report such that a reload in the browser will display the new report"
+cmd = "coverage html $POE_EXTRA_ARGS"
+
+[tool.poe.tasks.coverage-html-show]
+help = "Opens the HTML report"
+cmd = 'python -c "import pathlib, webbrowser; webbrowser.open(pathlib.Path(\"htmlcov/index.html\").resolve().as_uri())"'
 
 [tool.poe.tasks.test-setup]
 cmd = 'python -c "from qgis.core import Qgis; print(Qgis.version())"'
 
 [tool.pytest]
 testpaths = ["tests"]
-addopts = ["-v", "--ignore-glob=*qgis_cache"]
+addopts = ["-v", "--ignore-glob=*qgis_cache", "--color=yes"]
 
 [tool.coverage.run]
 branch = true
