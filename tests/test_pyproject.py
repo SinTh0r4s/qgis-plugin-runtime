@@ -13,9 +13,8 @@ from qgis_plugin_runtime._version import Version
 
 
 @pytest.fixture
-def pyproject(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Path of a pyproject.toml in the current directory. Each test writes its own content."""
-    monkeypatch.chdir(tmp_path)
+def pyproject(tmp_path: Path) -> Path:
+    """Path of a pyproject.toml in an empty folder. Each test writes its own content."""
     return tmp_path / "pyproject.toml"
 
 
@@ -80,34 +79,26 @@ def test_reports_broken_toml(pyproject: Path) -> None:
     assert error.message.startswith("Invalid pyproject.toml:")
 
 
-def test_finds_file_in_parent_folder(
-    pyproject: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_finds_file_in_parent_folder(pyproject: Path) -> None:
     pyproject.touch()
     subfolder = pyproject.parent / "src" / "plugin"
-    subfolder.mkdir(parents=True)
-    monkeypatch.chdir(subfolder)
 
-    assert find_pyproject_file() == pyproject
+    assert find_pyproject_file(subfolder) == pyproject
 
 
 def test_load_config_reads_file(pyproject: Path) -> None:
     pyproject.write_text('[tool.qgis-plugin-runtime]\ncache-scope = "venv"')
 
-    assert load_config().unwrap().cache_scope == "venv"
+    assert load_config(pyproject.parent).unwrap().cache_scope == "venv"
 
 
-def test_load_config_without_file_gives_defaults(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.chdir(tmp_path)
-
-    assert load_config().unwrap() == PyProjectTable()
+def test_load_config_without_file_gives_defaults(tmp_path: Path) -> None:
+    assert load_config(tmp_path).unwrap() == PyProjectTable()
 
 
 def test_load_config_passes_on_error(pyproject: Path) -> None:
     pyproject.write_text("not toml")
 
-    error = load_config().unwrap_err()
+    error = load_config(pyproject.parent).unwrap_err()
 
     assert error.message.startswith("Invalid pyproject.toml:")

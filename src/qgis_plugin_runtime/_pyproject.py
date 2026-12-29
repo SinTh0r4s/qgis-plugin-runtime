@@ -63,8 +63,7 @@ def load_pyproject_table(path: Path) -> Result[PyProjectTable, PyProjectError]:
         return Err(PyProjectError(message=f"Invalid pyproject.toml: {error}"))
 
 
-def find_pyproject_file() -> Path | None:
-    cwd = Path.cwd()
+def find_pyproject_file(cwd: Path) -> Path | None:
     for folder in (cwd, *cwd.parents):
         file = folder / "pyproject.toml"
         if not file.is_file():
@@ -74,8 +73,8 @@ def find_pyproject_file() -> Path | None:
 
 
 @propagate
-def load_config() -> Result[PyProjectTable, PyProjectError]:
-    pyproject = find_pyproject_file()
+def load_config(cwd: Path) -> Result[PyProjectTable, PyProjectError]:
+    pyproject = find_pyproject_file(cwd)
     if pyproject is not None:
         return load_pyproject_table(pyproject)
     return Ok(PyProjectTable())

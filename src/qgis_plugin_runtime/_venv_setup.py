@@ -2,6 +2,7 @@
 
 # pragma: exclude file - only platform filter and entry point
 
+from pathlib import Path
 import sys
 
 from typani import Err
@@ -13,7 +14,7 @@ from qgis_plugin_runtime._pyproject import load_config
 
 
 def setup() -> None:
-    result = load_config()
+    result = load_config(Path.cwd())
     if isinstance(result, Err):
         print(result.err.message, file=sys.stderr)  # noqa: T201
         return
