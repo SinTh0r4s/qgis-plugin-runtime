@@ -129,7 +129,7 @@ help = "Opens the HTML report"
 cmd = 'python -c "import pathlib, webbrowser; webbrowser.open(pathlib.Path(\"htmlcov/index.html\").resolve().as_uri())"'
 
 [tool.poe.tasks.verify-coverage]
-help = "Run unit tests and require 100% coverage"
+help = "Run unit tests and require 100% coverage (primarily for CI)"
 sequence = ["test", "coverage --fail-under=100"]
 
 [tool.poe.tasks.pre-commit]
