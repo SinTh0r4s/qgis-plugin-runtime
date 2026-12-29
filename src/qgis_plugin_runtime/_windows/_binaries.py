@@ -84,16 +84,12 @@ def _unpack(msi: Path, unpack_cache: Path) -> Result[Path, BinaryError]:
     return Ok(folders[0])
 
 
-type BinaryProvider = Callable[
-    [AnyUrl, Path], Result[Literal["stored-in-target"], BinaryError]
-]
+type BinaryProvider = Callable[[AnyUrl, Path], Result[Literal["stored-in-target"], BinaryError]]
 
 
 @propagate
 @implements[BinaryProvider]
-def binaries_from_msi(
-    uri: AnyUrl, target: Path
-) -> Result[Literal["stored-in-target"], BinaryError]:
+def binaries_from_msi(uri: AnyUrl, target: Path) -> Result[Literal["stored-in-target"], BinaryError]:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
         msi = _download(uri, tmp).unwrap()

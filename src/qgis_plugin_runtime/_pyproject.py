@@ -10,9 +10,7 @@ from qgis_plugin_runtime._version import Version
 
 class QgisVersionPin(BaseModel):
     model_config: ClassVar[ConfigDict] = ConfigDict(
-        alias_generator=lambda name: name.replace(
-            "_", "-"
-        ),  # qgis_version <-> qgis-version
+        alias_generator=lambda name: name.replace("_", "-"),  # qgis_version <-> qgis-version
         extra="forbid",
         frozen=True,
     )
@@ -23,9 +21,7 @@ class QgisVersionPin(BaseModel):
 
 class PyProjectTable(BaseModel):
     model_config: ClassVar[ConfigDict] = ConfigDict(
-        alias_generator=lambda name: name.replace(
-            "_", "-"
-        ),  # qgis_version <-> qgis-version
+        alias_generator=lambda name: name.replace("_", "-"),  # qgis_version <-> qgis-version
         extra="forbid",
         frozen=True,
     )
@@ -42,9 +38,7 @@ def load_pyproject_table(path: Path) -> Result[PyProjectTable, PyProjectError]:
     try:
         return Ok(
             PyProjectTable.model_validate(
-                tomllib.loads(path.read_text(encoding="utf-8"))
-                .get("tool", {})
-                .get("qgis-plugin-runtime", {})
+                tomllib.loads(path.read_text(encoding="utf-8")).get("tool", {}).get("qgis-plugin-runtime", {})
             )
         )
     except ValidationError as error:

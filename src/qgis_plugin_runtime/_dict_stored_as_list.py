@@ -6,9 +6,7 @@ from pydantic import GetCoreSchemaHandler
 from pydantic_core import CoreSchema, core_schema
 
 
-def _index_by_key[T, K: Hashable](
-    items: Iterable[T], key: Callable[[T], K]
-) -> dict[K, T]:
+def _index_by_key[T, K: Hashable](items: Iterable[T], key: Callable[[T], K]) -> dict[K, T]:
     """Index items by primary key. Raises ValueError listing all duplicate keys."""
     result: dict[K, T] = {}
     duplicates: dict[K, list[T]] = {}
@@ -22,8 +20,7 @@ def _index_by_key[T, K: Hashable](
 
     if duplicates:
         details = "\n".join(
-            f"  {k!r} used {len(dupes)} times:\n"
-            + "\n".join(f"    - {d!r}" for d in dupes)
+            f"  {k!r} used {len(dupes)} times:\n" + "\n".join(f"    - {d!r}" for d in dupes)
             for k, dupes in duplicates.items()
         )
         msg = f"Found {len(duplicates)} duplicate primary key(s):\n{details}"
@@ -57,9 +54,7 @@ class _StoredAsList:
         return core_schema.no_info_after_validator_function(
             _index,
             list_schema,
-            serialization=core_schema.plain_serializer_function_ser_schema(
-                _values, return_schema=list_schema
-            ),
+            serialization=core_schema.plain_serializer_function_ser_schema(_values, return_schema=list_schema),
         )
 
 

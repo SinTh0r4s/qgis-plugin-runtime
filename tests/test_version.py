@@ -31,7 +31,7 @@ def test_serializes_to_string() -> None:
         ("4.9.0", "4.10.0"),  # compared as numbers, not as text
     ],
 )
-def test_orders_versions(older: str, newer: str) -> None:
+def test_orders_versions_as_numbers(older: str, newer: str) -> None:
     assert Version.model_validate(older) < Version.model_validate(newer)
 
 

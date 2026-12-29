@@ -54,17 +54,13 @@ class Cache(AbstractContextManager["Cache"]):
             else python_version
         )
         self._distribution_options: Final[DistributionOptions] = (
-            load_distribution_options(
-                Path(__file__).parent / "distribution_options.json"
-            )
+            load_distribution_options(Path(__file__).parent / "distribution_options.json")
             if distribution_options is None
             else distribution_options
         )
         self._path: Final[Path] = path
         status_file = self._path / _CACHE_STATUS_FILENAME
-        self._status: CacheStatus = (
-            load_cache_status(status_file) if status_file.exists() else CacheStatus()
-        )
+        self._status: CacheStatus = load_cache_status(status_file) if status_file.exists() else CacheStatus()
         self._initial_cache_hash: Final[str] = self._status.hash()
         self._binaries_from_msi: Final[BinaryProvider] = binary_provider
 
@@ -90,30 +86,22 @@ class Cache(AbstractContextManager["Cache"]):
             distro = self._status.custom[key]
             if distro.type == "provided":
                 return Ok(distro.path)
-            return Err(
-                UnableToProvide(message=f"Install failed. See log: {distro.error_log}")
-            )
+            return Err(UnableToProvide(message=f"Install failed. See log: {distro.error_log}"))
         return Ok("not-installed")
 
-    def select_pinned_version(
-        self, qgis_version: Version
-    ) -> Result[Path | Literal["not-installed"], UnableToProvide]:
+    def select_pinned_version(self, qgis_version: Version) -> Result[Path | Literal["not-installed"], UnableToProvide]:
         if qgis_version in self._status.default:
             distro = self._status.default[qgis_version]
             if distro.type == "provided":
                 return Ok(distro.path)
-            return Err(
-                UnableToProvide(message=f"Install failed. See log: {distro.error_log}")
-            )
+            return Err(UnableToProvide(message=f"Install failed. See log: {distro.error_log}"))
         return Ok("not-installed")
 
     def select_latest_installed(
         self,
     ) -> Result[Path | Literal["not-installed"], UnableToProvide]:
         provided = {
-            distro.qgis_version: distro
-            for distro in self._status.default.values()
-            if distro.type == "provided"
+            distro.qgis_version: distro for distro in self._status.default.values() if distro.type == "provided"
         }
         if len(provided) == 0:
             return Ok("not-installed")
@@ -149,27 +137,19 @@ class Cache(AbstractContextManager["Cache"]):
                     python_version=option.python_version,
                     error_log=error_log,
                 )
-                return Err(
-                    UnableToProvide(
-                        message=f"{summary}. See log for details: {error_log}"
-                    )
-                )
+                return Err(UnableToProvide(message=f"{summary}. See log for details: {error_log}"))
             case _:
                 msg = "Not reachable"
                 raise AssertionError(msg)
 
-    def install_custom(
-        self, qgis_version: Version, uri: AnyUrl
-    ) -> Result[Path, UnableToProvide]:
+    def install_custom(self, qgis_version: Version, uri: AnyUrl) -> Result[Path, UnableToProvide]:
         key = custom_distribution_hash(qgis_version, uri)
         # There is an incredibly unlike chance that collisions will mess with existing other installs, but the chance is
         # so low I accept it. Most users won't even install a single custom distro.
         target = self._path / f"QGIS-{hex(key)[0:8]}"
         match self._binaries_from_msi(uri, target):
             case Ok("stored-in-target"):
-                self._status.custom[key] = ProvidedCustom(
-                    qgis_version=qgis_version, uri=uri, path=target
-                )
+                self._status.custom[key] = ProvidedCustom(qgis_version=qgis_version, uri=uri, path=target)
                 return Ok(target)
             case Err(BinaryError(summary=summary, details=details)):
                 error_log = target / "setup_error.log"
@@ -177,14 +157,8 @@ class Cache(AbstractContextManager["Cache"]):
                     summary if details is None else f"{summary}\n{details}",
                     encoding="utf-8",
                 )
-                self._status.custom[key] = FailedCustom(
-                    qgis_version=qgis_version, uri=uri, error_log=error_log
-                )
-                return Err(
-                    UnableToProvide(
-                        message=f"{summary}. See log for details: {error_log}"
-                    )
-                )
+                self._status.custom[key] = FailedCustom(qgis_version=qgis_version, uri=uri, error_log=error_log)
+                return Err(UnableToProvide(message=f"{summary}. See log for details: {error_log}"))
             case _:
                 msg = "Not reachable"
                 raise AssertionError(msg)
@@ -202,15 +176,10 @@ class Cache(AbstractContextManager["Cache"]):
             return Ok(result)
         if len(self._distribution_options.qgis_options) == 0:
             return Err(UnableToProvide(message="No QGIS distribution configured"))
-        selected_qgis_version = max(
-            option.qgis_version
-            for option in self._distribution_options.qgis_options.values()
-        )
+        selected_qgis_version = max(option.qgis_version for option in self._distribution_options.qgis_options.values())
         return self.install_default(selected_qgis_version)
 
-    def use_custom_override(
-        self, qgis_version: Version, uri: AnyUrl
-    ) -> Result[Path, UnableToProvide]:
+    def use_custom_override(self, qgis_version: Version, uri: AnyUrl) -> Result[Path, UnableToProvide]:
         result = self.select_custom_override(qgis_version, uri).unwrap()
         if isinstance(result, Path):
             return Ok(result)

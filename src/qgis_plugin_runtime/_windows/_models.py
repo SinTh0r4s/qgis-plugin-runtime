@@ -26,9 +26,7 @@ class DistributionOptions(BaseModel):
 
 
 def load_distribution_options(path: Path) -> DistributionOptions:
-    return DistributionOptions.model_validate(
-        json.loads(path.read_text(encoding="utf-8"))
-    )
+    return DistributionOptions.model_validate(json.loads(path.read_text(encoding="utf-8")))
 
 
 class _Default(BaseModel, HasPrimaryKey):
@@ -75,12 +73,12 @@ class FailedCustom(_Custom):
 
 
 class CacheStatus(BaseModel):
-    default: DictStoredAsList[
-        Version, Annotated[ProvidedDefault | FailedDefault, Field(discriminator="type")]
-    ] = Field(default_factory=dict)
-    custom: DictStoredAsList[
-        int, Annotated[ProvidedCustom | FailedCustom, Field(discriminator="type")]
-    ] = Field(default_factory=dict)
+    default: DictStoredAsList[Version, Annotated[ProvidedDefault | FailedDefault, Field(discriminator="type")]] = Field(
+        default_factory=dict
+    )
+    custom: DictStoredAsList[int, Annotated[ProvidedCustom | FailedCustom, Field(discriminator="type")]] = Field(
+        default_factory=dict
+    )
 
     def hash(self) -> str:
         data = json.dumps(

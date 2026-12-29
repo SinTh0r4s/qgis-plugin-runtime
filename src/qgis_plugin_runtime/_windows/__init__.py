@@ -28,9 +28,7 @@ def _provide_binaries(config: PyProjectTable) -> Result[Path, UnableToProvide]:
         if isinstance(config.qgis_pin, QgisVersionPin):
             if config.qgis_pin.uri is None:
                 return cache.use_pinned(config.qgis_pin.qgis_version)
-            return cache.use_custom_override(
-                config.qgis_pin.qgis_version, config.qgis_pin.uri
-            )
+            return cache.use_custom_override(config.qgis_pin.qgis_version, config.qgis_pin.uri)
         return cache.use_latest()
 
 
@@ -46,9 +44,7 @@ def _extend_path(dll_dirs: list[Path]) -> None:
     others = [
         entry
         for entry in os.environ.get("PATH", "").split(os.pathsep)
-        if entry
-        and os.path.normcase(entry) not in known
-        and not (Path(entry) / "Qt6Core.dll").is_file()
+        if entry and os.path.normcase(entry) not in known and not (Path(entry) / "Qt6Core.dll").is_file()
     ]
     os.environ["PATH"] = os.pathsep.join(others + own)
 
