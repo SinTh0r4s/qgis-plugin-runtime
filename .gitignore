@@ -11,3 +11,4 @@ wheels/
 
 
 src/qgis_plugin_runtime/_windows/qgis_cache/*
+.coverage
