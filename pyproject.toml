@@ -23,6 +23,10 @@ dev = [
     "ruff>=0.17.8",
 ]
 
+[tool.uv]
+# Disable editable install as this would hook into the venv and any runtime issue might kill the dev setup.
+package = false
+
 [build-system]
 requires = ["hatchling>=1.31.0,<2.0.0", "versioningit>=3.3.0,<4.0.0"]
 build-backend = "hatchling.build"
@@ -118,9 +122,11 @@ cmd = "uvx --with pre-commit-uv pre-commit $POE_EXTRA_ARGS"
 executor = "simple"
 
 [tool.poe.tasks.test-setup]
-cmd = 'python -c "from qgis.core import Qgis; print(Qgis.version())"'
+executor = "simple"
+cmd = 'uv run --with-editable . python -c "from qgis.core import Qgis; print(Qgis.version())"'
 
 [tool.pytest]
+pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = ["-v", "--ignore-glob=*qgis_cache", "--color=yes"]
 

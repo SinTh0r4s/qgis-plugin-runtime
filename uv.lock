@@ -189,7 +189,7 @@ wheels = [
 
 [[package]]
 name = "qgis-plugin-runtime"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
     { name = "filelock" },
     { name = "platformdirs" },
