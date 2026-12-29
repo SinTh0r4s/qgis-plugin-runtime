@@ -83,35 +83,35 @@ executor = "uv"
 
 [tool.poe.tasks.format]
 help = "Formats the entire code base with ruff"
-cmd = "ruff format $POE_EXTRA_ARGS"
+cmd = "ruff format"
 
 [tool.poe.tasks.lint]
 help = "Lints the entire code base with ruff"
-cmd = "ruff check $POE_EXTRA_ARGS"
+cmd = "ruff check"
 
 [tool.poe.tasks.fix]
 help = "Ruff fixes all safely fixable issues"
-cmd = "ruff check --fix $POE_EXTRA_ARGS"
+cmd = "ruff check --fix"
 
 [tool.poe.tasks.fix-unsafe]
 help = "Ruff fixes issues should work, but have breaking edgecases (risky)"
-cmd = "ruff check --fix --unsafe-fixes $POE_EXTRA_ARGS"
+cmd = "ruff check --fix --unsafe-fixes"
 
 [tool.poe.tasks.type]
 help = "Static type checks via basedpyright"
-cmd = "basedpyright $POE_EXTRA_ARGS"
+cmd = "basedpyright"
 
 [tool.poe.tasks.test]
 help = "Run unit tests and collect coverage information"
-cmd = "coverage run -m pytest $POE_EXTRA_ARGS"
+cmd = "coverage run -m pytest"
 
 [tool.poe.tasks.coverage]
 help = "Show coverage report in terminal"
-cmd = "coverage report $POE_EXTRA_ARGS"
+cmd = "coverage report"
 
 [tool.poe.tasks.coverage-html]
 help = "Renders html coverage report. It will update the existing report such that a reload in the browser will display the new report"
-cmd = "coverage html $POE_EXTRA_ARGS"
+cmd = "coverage html"
 
 [tool.poe.tasks.coverage-html-show]
 help = "Opens the HTML report"
@@ -122,7 +122,7 @@ help = "Run unit tests and require 100% coverage"
 sequence = ["test", "coverage --fail-under=100"]
 
 [tool.poe.tasks.pre-commit]
-cmd = "uvx --with pre-commit-uv pre-commit $POE_EXTRA_ARGS"
+cmd = "uvx --with pre-commit-uv pre-commit"
 executor = "simple"
 
 [tool.poe.tasks.test-setup]
