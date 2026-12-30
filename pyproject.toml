@@ -1,8 +1,7 @@
 [project]
 name = "qgis-plugin-runtime"
 dynamic = ["version"]
-description = """Provides runtime dependencies to run plugins in in repository for easy debugging without any fuss. Be
-aware that this is still quite bit hacky and should never be used for productive use!"""
+description = "Provides runtime dependencies to run your plugin for easy debugging without any fuss. Be aware that this is quite hacky and should never be used in production!"
 readme = "README.md"
 authors = [
     { name = "SinTh0r4s" }
@@ -48,6 +47,7 @@ source = "versioningit"
 
 [tool.versioningit.vcs]
 method = "git"
+match = ["v[0-9]*.[0-9]*.[0-9]*"]  # same tags as in .github/workflows/pypi-release.yml
 default-tag = "0.0.0"
 
 [tool.versioningit.format]
