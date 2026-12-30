@@ -1,5 +1,12 @@
 # qgis-plugin-runtime
 
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/release/python-3120/)
+[![PyCharm](https://img.shields.io/badge/PyCharm-000000?logo=pycharm&logoColor=white)](https://www.jetbrains.com/pycharm/)
+[![pr-checks](https://github.com/SinTh0r4s/qgis-plugin-runtime/actions/workflows/pr-checks.yml/badge.svg)](https://github.com/SinTh0r4s/qgis-plugin-runtime/actions/workflows/pr-checks.yml)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![basedpyright - checked](https://img.shields.io/endpoint?url=https://docs.basedpyright.com/latest/badge.json)](https://docs.basedpyright.com)
+
 [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/SinTh0r4s/qgis-plugin-runtime/metrics/badge-coverage.json)](https://github.com/SinTh0r4s/qgis-plugin-runtime/blob/metrics/metrics.jsonl)
 [![ignored lines](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/SinTh0r4s/qgis-plugin-runtime/metrics/badge-ignored.json)](https://github.com/SinTh0r4s/qgis-plugin-runtime/blob/metrics/metrics.jsonl)
 
