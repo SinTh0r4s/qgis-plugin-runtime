@@ -15,7 +15,7 @@
 
 Testing QGIS plugins was quite a bit involved. This package changes that! Simply add it to your virtual environment and start testing. 
 
-Either add it manually via `pip install qgis-plugin-runtime` or add it to you development dependencies (eg. `uv add --group dev qgis-plugin-runtime`).
+Either add it manually via `pip install qgis-plugin-runtime` or add it to your development dependencies (eg. `uv add --group dev qgis-plugin-runtime`).
 
 Once the package is installed in a virtual environment, `import qgis` works there, along with PyQt6 and the other libraries that ship with QGIS. At every Python start, this package links the environment to a matching QGIS. If there is none yet, it is downloaded from qgis.org and unpacked into a cache first. Try it out with
 
@@ -25,7 +25,37 @@ from qgis.core import Qgis
 print(Qgis.version())
 ```
 
-Check that it works:
+## Starting QGIS
+
+Importing `qgis` is enough for simple calls like the one above. Code that opens windows or loads layers also needs a running QGIS application. Without one, creating a window even crashes Python. Call `start_app()` once before you run such code:
+
+```python
+from qgis.core import Qgis
+from qgis.PyQt.QtWidgets import QMessageBox
+from qgis.testing import start_app
+
+start_app()
+
+QMessageBox.information(None, "Hello from QGIS", f"QGIS {Qgis.version()} is up and running!")
+```
+
+This opens a pop-up, and the script ends once you press OK. QGIS is shut down automatically when Python exits.
+
+Pop-ups and dialogs opened with `exec()` wait for the user on their own. A window opened with `show()` does not, so the script would end right away. Keep it open by running the event loop:
+
+```python
+from qgis.PyQt.QtWidgets import QLabel
+from qgis.testing import start_app
+
+app = start_app()
+
+window = QLabel("Close me to end the script")
+window.show()
+app.exec()
+```
+
+> [!NOTE]
+> `start_app()` starts QGIS without its main window and without loading any plugins, so `iface` is not available. It uses a temporary profile and leaves the settings of an installed QGIS alone.
 
 ## Requirements
 
@@ -62,15 +92,15 @@ uri = "https://qgis.org/downloads/QGIS-OSGeo4W-4.4.1-1.msi"
 
 ### If the setup fails
 
-The error message names a log file with the details. A failed install of a pinned version is not retried. To try again, delete the cache folder, which also removes all other cached QGIS versions. You find it inside this package in the virtual envrionment or in `%APPDATA%/Local/qgis-plugin-runtime`.
+The error message names a log file with the details. A failed install of a pinned version is not retried. To try again, delete the cache folder, which also removes all other cached QGIS versions. You find it inside this package in the virtual environment or in `%LOCALAPPDATA%\qgis-plugin-runtime`.
 
-## Developing
+## Developing this package
 
 You need [uv](https://docs.astral.sh/uv/) and [Poe the Poet](https://poethepoet.natn.io/) as global tools: `pip install uv poethepoet --upgrade`
 
 Download this repository and run `uv sync` inside of it, and you are ready to go! Run `poe pre-commit install` if you want to activate pre-commit-hooks.
 
-> [!HINT]
+> [!TIP]
 > `uv sync` installs only the dependencies, not the package itself. Otherwise, a bug in the setup code could break the development environment. This does not affect the execution of unit tests or anything else.
 
 ### Commands
