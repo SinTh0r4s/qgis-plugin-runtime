@@ -17,6 +17,10 @@ dependencies = [
     "typani>=0.2.3",
 ]
 
+[project.urls]
+Repository = "https://github.com/SinTh0r4s/qgis-plugin-runtime"
+Issues = "https://github.com/SinTh0r4s/qgis-plugin-runtime/issues"
+
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.3",
