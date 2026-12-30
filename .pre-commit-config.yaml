@@ -33,7 +33,7 @@ repos:
         always_run: true
       - id: cog
         name: check-cog
-        entry: poe update-readme --check
+        entry: uv run cog --check README.md
         language: system
         pass_filenames: false
         always_run: true

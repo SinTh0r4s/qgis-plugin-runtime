@@ -10,34 +10,30 @@
 [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/SinTh0r4s/qgis-plugin-runtime/metrics/badge-coverage.json)](https://github.com/SinTh0r4s/qgis-plugin-runtime/blob/metrics/metrics.jsonl)
 [![ignored lines](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/SinTh0r4s/qgis-plugin-runtime/metrics/badge-ignored.json)](https://github.com/SinTh0r4s/qgis-plugin-runtime/blob/metrics/metrics.jsonl)
 
-Run and debug QGIS plugins straight from your repository, without installing QGIS or starting its Python console.
+> [!IMPORTANT]
+> Only windows is supported as of now. Also, this is quite hacky. Only use it for development.
 
-Once the package is installed in a virtual environment, `import qgis` works there, along with PyQt6 and the other libraries that ship with QGIS. At every Python start, a `.pth` file links the environment to a matching QGIS. If there is none yet, it is downloaded from qgis.org and unpacked into a cache first.
+Testing QGIS plugins was quite a bit involved. This package changes that! Simply add it to your virtual environment and start testing. 
 
-> [!WARNING]
-> This is still quite a bit hacky. Use it for development only, never in production.
+Either add it manually via `pip install qgis-plugin-runtime` or add it to you development dependencies (eg. `uv add --group dev qgis-plugin-runtime`).
 
-## Requirements
-
-- Windows. Other platforms are not supported yet.
-- Python 3.12
-
-> [!NOTE]
-> All QGIS 4 distributions use Python 3.12.*, so a compatibility check between your Python version and the one QGIS ships with has not been implemented (yet).
-
-## Installation
+Once the package is installed in a virtual environment, `import qgis` works there, along with PyQt6 and the other libraries that ship with QGIS. At every Python start, this package links the environment to a matching QGIS. If there is none yet, it is downloaded from qgis.org and unpacked into a cache first. Try it out with
 
 ```
-uv add --dev git+https://github.com/SinTh0r4s/qgis-plugin-runtime.git
+from qgis.core import Qgis
+
+print(Qgis.version())
 ```
 
 Check that it works:
 
-```
-uv run python -c "from qgis.core import Qgis; print(Qgis.version())"
-```
+## Requirements
 
-The first Python start downloads and unpacks QGIS, which takes a few minutes. Later starts use the cache.
+- Windows. Other platforms are not supported yet.
+- Python 3.12.*
+
+> [!NOTE]
+> All QGIS 4 distributions use Python 3.12.*, so a compatibility check between your Python version and the one QGIS ships with has not been implemented (yet).
 
 ## Configuration
 
@@ -51,10 +47,11 @@ qgis-pin = "4.4.1"
 
 | Option | Default | Description |
 |---|---|---|
-| `cache-scope` | `"user"` | `"user"` shares the QGIS downloads between all your projects, in `%LOCALAPPDATA%\qgis-plugin-runtime\Cache`. `"venv"` keeps them inside the virtual environment. |
-| `qgis-pin` | not set | The QGIS version to use. Without it, the newest version in the cache is used. If the cache is empty, the newest known version is downloaded. |
+| `cache-scope` | `"user"` | `"user"` shares the QGIS downloads between all your projects, in `%LOCALAPPDATA%\qgis-plugin-runtime\Cache`. `"venv"` keeps them inside the virtual environment and therefore, exclusive to the virtual environment. |
+| `qgis-pin` | not set | The exact QGIS version to use (eg. `"4.4.1"`). Without it, the newest version in the cache is used. If the cache is empty, the newest known version is downloaded. |
 
-Known versions are 4.4.0 and 4.4.1. For any other version, add the address of its `.msi` installer:
+Instead of a simple pin you may also specify a custom `.msi` installer to use (it is not installed; only unpacked).
+You then have to make sure yourself that this QGIS uses Python 3.12.
 
 ```toml
 [tool.qgis-plugin-runtime.qgis-pin]
@@ -62,25 +59,19 @@ qgis-version = "4.4.1"
 uri = "https://qgis.org/downloads/QGIS-OSGeo4W-4.4.1-1.msi"
 ```
 
-You then have to make sure yourself that this QGIS uses Python 3.12.
 
 ### If the setup fails
 
-The error message names a log file with the details. A failed install of a pinned version is not retried. To try again, delete the cache folder, which also removes all other cached QGIS versions.
+The error message names a log file with the details. A failed install of a pinned version is not retried. To try again, delete the cache folder, which also removes all other cached QGIS versions. You find it inside this package in the virtual envrionment or in `%APPDATA%/Local/qgis-plugin-runtime`.
 
 ## Developing
 
-You need [uv](https://docs.astral.sh/uv/) and [Poe the Poet](https://poethepoet.natn.io/):
+You need [uv](https://docs.astral.sh/uv/) and [Poe the Poet](https://poethepoet.natn.io/) as global tools: `pip install uv poethepoet --upgrade`
 
-```
-uv tool install poethepoet
-uv sync
-poe pre-commit install
-```
+Download this repository and run `uv sync` inside of it, and you are ready to go! Run `poe pre-commit install` if you want to activate pre-commit-hooks.
 
-The last command installs the git hooks. Run it again if they stop working after `uv cache clean`.
-
-`uv sync` installs only the dependencies, not the package itself. Otherwise, a bug in the setup code could break the development environment.
+> [!HINT]
+> `uv sync` installs only the dependencies, not the package itself. Otherwise, a bug in the setup code could break the development environment. This does not affect the execution of unit tests or anything else.
 
 ### Commands
 
