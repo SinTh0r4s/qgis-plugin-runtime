@@ -26,8 +26,14 @@ repos:
         pass_filenames: false
         always_run: true
       - id: test
-        name: unit-tests with coverage
+        name: test & coverage
         entry: poe verify-coverage
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: cog
+        name: check-cog
+        entry: poe update-readme --check
         language: system
         pass_filenames: false
         always_run: true

@@ -77,21 +77,36 @@ The last command installs the git hooks. Run it again if they stop working after
 
 ### Commands
 
-Run these with `poe <command>`. Additional arguments are passed on to the tool, for example `poe format --check` or `poe test -k version`. This does not apply to `verify-coverage`.
+Run these with `poe <command>`. Additional arguments are passed on to the tool, for example `poe format --check`.
+
+<!-- [[[cog
+import tomllib
+
+with open("pyproject.toml", "rb") as file:
+    tasks = tomllib.load(file)["tool"]["poe"]["tasks"]
+
+cog.outl("\n| Command | Description |\n|---|---|")
+for name, task in tasks.items():
+    cog.outl(f"| `{name}` | {task.get('help', '')} |")
+cog.outl()
+]]] -->
 
 | Command | Description |
 |---|---|
-| `format` | Formats the code with ruff |
-| `lint` | Lints the code with ruff |
-| `lint-typani` | Checks for incorrect use of typani's `Result` types. Skips files ignored by git |
-| `fix` | Fixes all lint issues that ruff can fix safely |
-| `fix-unsafe` | Also applies ruff's unsafe fixes, which can change behavior. Review the result |
-| `type` | Checks types with basedpyright |
-| `test` | Runs the unit tests and collects coverage data |
-| `coverage` | Shows the coverage of the last test run in the terminal |
-| `coverage-html` | Writes the coverage of the last test run to `htmlcov` as an HTML report |
-| `coverage-html-show` | Opens the HTML report in the browser ||
-| `pre-commit` | Runs pre-commit CLI, for example `poe pre-commit install` to activate pre-commit-hooks.|
-| `test-setup` | Integration test: installs the package into a temporary environment, imports QGIS and prints its version. Downloads QGIS if it is not cached |
+| `format` | Formats the entire code base with ruff |
+| `lint` | Lints the entire code base with ruff |
+| `lint-typani` | Lints the entire code base with typani to guard against issues with it's functional toolkit |
+| `fix` | Ruff fixes all safely fixable issues |
+| `fix-unsafe` | Ruff fixes issues should work, but have breaking edgecases (risky) |
+| `type` | Static type checks via basedpyright |
+| `test` | Run unit tests and collect coverage information |
+| `coverage` | Show coverage report in terminal |
+| `coverage-html` | Renders html coverage report. It will update the existing report such that a reload in the browser will display the new report |
+| `coverage-html-show` | Opens the HTML report |
+| `verify-coverage` | Run unit tests and require 100% coverage (primarily for CI) |
+| `pre-commit` | Forwards additional parameters to pre-commit CLI. Eg. `pre-commit install` activates the configured pre-commit-hooks |
+| `test-setup` | Set up a temporary venv with this project, import and print the version from QGIS |
+| `update-distributions` | Adds new QGIS 4 releases to distribution_options.json (only additions, Windows only, downloads several hundred MB per release) |
+| `update-readme` | Updates the generated sections in README.md |
 
-The git hooks run `format --check`, `lint`, `lint-typani`, `type` and `verify-coverage` before every commit.
+<!-- [[[end]]] -->

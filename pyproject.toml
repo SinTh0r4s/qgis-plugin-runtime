@@ -21,6 +21,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.3",
+    "cogapp>=3.6.1",
     "coverage>=7.18.1",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
@@ -146,6 +147,10 @@ cmd = 'uv run --with-editable . python -c "from qgis.core import Qgis; print(f\"
 [tool.poe.tasks.update-distributions]
 help = "Adds new QGIS 4 releases to distribution_options.json (only additions, Windows only, downloads several hundred MB per release)"
 cmd = "python update_distribution_options.py"
+
+[tool.poe.tasks.update-readme]
+help = "Updates the generated sections in README.md"
+cmd = "cog -r README.md"
 
 [tool.pytest]
 pythonpath = ["src"]
