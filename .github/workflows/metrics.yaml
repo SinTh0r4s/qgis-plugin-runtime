@@ -1,0 +1,36 @@
+name: Coverage metrics
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency: coverage-metrics # one run at a time
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: metrics
+          path: metrics
+
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+
+      - run: uv run poe test
+      - run: uv run coverage json
+      - run: uv run python .github/scripts/metrics_collector.py
+
+      - name: Push
+        working-directory: metrics
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Metrics for $GITHUB_SHA"
+          git push
