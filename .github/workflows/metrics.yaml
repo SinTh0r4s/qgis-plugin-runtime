@@ -21,8 +21,9 @@ jobs:
 
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked
+      - run: uv tool install poethepoet
 
-      - run: uv run poe test
+      - run: poe test
       - run: uv run coverage json
       - run: uv run python .github/scripts/metrics_collector.py
 
