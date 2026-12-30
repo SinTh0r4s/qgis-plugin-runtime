@@ -7,6 +7,8 @@ readme = "README.md"
 authors = [
     { name = "SinTh0r4s" }
 ]
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = "==3.12.*"
 dependencies = [
     "filelock>=4.7.0",
