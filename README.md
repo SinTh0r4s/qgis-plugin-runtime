@@ -104,6 +104,11 @@ Download this repository and run `uv sync` inside of it, and you are ready to go
 > [!TIP]
 > `uv sync` installs only the dependencies, not the package itself. Otherwise, a bug in the setup code could break the development environment. This does not affect the execution of unit tests or anything else.
 
+### Open improvements
+
+- [ ] make cache python version aware. It is just a question of time when QGIS migrates to another Python version.
+- [ ] explore Linux and Mac runtime setups
+
 ### Commands
 
 Run these with `poe <command>`. Additional arguments are passed on to the tool, for example `poe format --check`.
