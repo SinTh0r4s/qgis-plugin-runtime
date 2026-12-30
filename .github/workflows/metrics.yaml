@@ -26,8 +26,8 @@ jobs:
       - run: poe test
       - run: uv run coverage json
       # Pinned, because another version may count differently and cause a jump in the history
-      - run: uvx lizard@1.26.2 --languages python --csv --verbose $SOURCES > lizard.csv
-      - run: uvx complexipy@9.0.0 --ignore-complexity --output-format json --output complexipy.json $SOURCES
+      - run: uvx lizard@1.26.2 --languages python --csv --verbose src > lizard.csv
+      - run: uvx complexipy@9.0.0 --ignore-complexity --output-format json --output complexipy.json src
       - run: uv run python .github/scripts/metrics_collector.py
 
       - name: Push
