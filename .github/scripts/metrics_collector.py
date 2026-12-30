@@ -6,11 +6,14 @@ it to COLLECTORS. Each key is stored as the column "<collector>_<key>".
 
 from __future__ import annotations
 
+import csv
 import json
+import math
 import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path
+from statistics import fmean
 from typing import TYPE_CHECKING, TypedDict
 
 if TYPE_CHECKING:
@@ -36,6 +39,12 @@ class Report(TypedDict):
     totals: Totals
 
 
+class CognitiveComplexity(TypedDict):
+    """The field used from a function in a complexipy JSON report."""
+
+    complexity: int
+
+
 def collect_coverage() -> dict[str, float]:
     """Required 'poe test' and 'coverage json' has been run before"""
     report: Report = json.loads(Path("coverage.json").read_text(encoding="utf-8"))
@@ -54,8 +63,38 @@ def collect_coverage() -> dict[str, float]:
     }
 
 
+def summarize(name: str, values: list[int]) -> dict[str, float]:
+    """The mean shows the overall trend, p90 and max show the outliers it hides."""
+    ranked = sorted(values) or [0]
+    return {
+        f"{name}_mean": round(fmean(ranked), 2),
+        f"{name}_p90": ranked[math.ceil(0.9 * len(ranked)) - 1],  # 90% of the functions are at or below this
+        f"{name}_max": ranked[-1],
+    }
+
+
+def collect_functions() -> dict[str, float]:
+    """Requires that 'lizard --csv --verbose' has written lizard.csv before"""
+    with Path("lizard.csv").open(encoding="utf-8", newline="") as file:
+        functions = list(csv.DictReader(file))
+    return {
+        "count": len(functions),
+        **summarize("length", [int(function["NLOC"]) for function in functions]),  # without blank lines and comments
+        **summarize("complexity", [int(function["CCN"]) for function in functions]),  # number of paths
+        **summarize("parameters", [int(function["PARAM"]) for function in functions]),
+    }
+
+
+def collect_cognitive() -> dict[str, float]:
+    """Requires that 'complexipy --output-format json' has written complexipy.json before"""
+    functions: list[CognitiveComplexity] = json.loads(Path("complexipy.json").read_text(encoding="utf-8"))
+    return summarize("complexity", [function["complexity"] for function in functions])  # how hard it is to read
+
+
 COLLECTORS: dict[str, Callable[[], dict[str, float]]] = {
     "coverage": collect_coverage,
+    "functions": collect_functions,
+    "cognitive": collect_cognitive,
 }
 
 

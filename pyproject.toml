@@ -7,6 +7,8 @@ readme = "README.md"
 authors = [
     { name = "SinTh0r4s" }
 ]
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = "==3.12.*"
 dependencies = [
     "filelock>=4.7.0",
@@ -19,7 +21,9 @@ dependencies = [
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.3",
+    "cogapp>=3.6.1",
     "coverage>=7.18.1",
+    "pre-commit-uv>=4.4.7",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
@@ -134,16 +138,21 @@ help = "Run unit tests and require 100% coverage (primarily for CI)"
 sequence = ["test", "coverage --fail-under=100"]
 
 [tool.poe.tasks.pre-commit]
-cmd = "uvx --with pre-commit-uv pre-commit"
-executor = "simple"
+help = "Forwards additional parameters to pre-commit CLI. Eg. `pre-commit install` activates the configured pre-commit-hooks"
+cmd = "pre-commit"
 
 [tool.poe.tasks.test-setup]
-executor = "simple"
+help = "Set up a temporary venv with this project, import and print the version from QGIS"
 cmd = 'uv run --with-editable . python -c "from qgis.core import Qgis; print(f\"Success: loaded QGIS {Qgis.version()}\")"'
+executor = "simple"
 
 [tool.poe.tasks.update-distributions]
 help = "Adds new QGIS 4 releases to distribution_options.json (only additions, Windows only, downloads several hundred MB per release)"
 cmd = "python update_distribution_options.py"
+
+[tool.poe.tasks.update-readme]
+help = "Updates the generated sections in README.md"
+cmd = "cog -r README.md"
 
 [tool.pytest]
 pythonpath = ["src"]
