@@ -33,5 +33,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .
-          git commit -m "Metrics for $GITHUB_SHA"
-          git push
+          # The branch keeps a single commit, so never drop or alter old entries.
+          test "$(git diff --cached --numstat metrics.jsonl | cut -f2)" = 0
+          git commit --amend --reset-author -m "Metrics for $GITHUB_SHA"
+          git push --force-with-lease
