@@ -24,7 +24,7 @@ def setup() -> None:
 
         setup_windows(config)
     else:
-        raise NotImplementedError
+        print("[qgis-plugin-runtime] Unix systems are not supported. QGIS setup skipped.")  # noqa: T201
 
 
 def _is_uv_query() -> bool:
