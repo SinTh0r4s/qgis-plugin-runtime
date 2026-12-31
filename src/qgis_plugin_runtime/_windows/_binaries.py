@@ -32,7 +32,6 @@ _BAR_FORMAT: Final[str] = "{desc}: {percentage:3.0f}%|{bar}| {n_fmt}B/{total_fmt
 def _download(uri: AnyUrl, store_in: Path) -> Result[Path, BinaryError]:
     store_in.mkdir(parents=True, exist_ok=True)
     target = store_in / Path(uri.path or "").name
-    error: Result[Path, BinaryError] = Err(BinaryError(summary="Failed to download QGIS .msi distributable"))
     try:
         with cast("HTTPResponse", urlopen(str(uri), timeout=30)) as response, target.open("wb") as file:  # noqa: S310
             size = int(response.headers.get("Content-Length", 0))
@@ -41,9 +40,11 @@ def _download(uri: AnyUrl, store_in: Path) -> Result[Path, BinaryError]:
             ) as bar:
                 while chunk := response.read(1024 * 1024):
                     _ = bar.update(file.write(chunk))
-    except (OSError, HTTPException):
-        return error
-    return error if bar.n < size else Ok(target)
+    except (OSError, HTTPException) as exception:
+        return Err(BinaryError(summary="Failed to download QGIS .msi distributable", details=repr(exception)))
+    if bar.n < size:
+        return Err(BinaryError(summary="QGIS .msi download was incomplete", details=f"Got {bar.n} of {size} bytes"))
+    return Ok(target)
 
 
 def _unpack(msi: Path, unpack_cache: Path) -> Result[Path, BinaryError]:
