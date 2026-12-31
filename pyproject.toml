@@ -29,6 +29,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
+    "towncrier>=26.9.0",
 ]
 
 [tool.uv]
@@ -58,6 +59,31 @@ default-tag = "0.0.0"
 distance = "{base_version}.post{distance}+{vcs_name}.{rev}"
 dirty = "{base_version}+dirty.{vcs_name}.{rev}.{build_date:%Y%m%d}"
 distance-dirty = "{base_version}.post{distance}+dirty.{vcs_name}.{rev}.{build_date:%Y%m%d}"
+
+[tool.towncrier]
+directory = "changelog-fragments"
+filename = "CHANGELOG.md"
+issue_pattern = '\d+'  # only numbers are issues, everything else needs a + in front
+
+[[tool.towncrier.type]]
+directory = "breaking"
+name = "Breaking changes"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "feature"
+name = "Features"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "fix"
+name = "Fixes"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "internal"
+name = "Internal changes"
+showcontent = true
 
 [tool.ruff]
 line-length = 120
@@ -132,6 +158,14 @@ cmd = 'python -c "import pathlib, webbrowser; webbrowser.open(pathlib.Path(\"htm
 [tool.poe.tasks.pre-commit]
 help = "Run pre-commit, for example `poe pre-commit install` to activate the hooks"
 cmd = "pre-commit"
+
+[tool.poe.tasks.changelog]
+help = "Add a changelog entry, for example `poe changelog fix Icon was missing`"
+cmd = 'towncrier create "+.${type}.md" --content "${description}"'
+args = [
+    { name = "type", positional = true, required = true, choices = ["breaking", "feature", "fix", "internal"], help = "Type of change" },
+    { name = "description", positional = true, required = true, multiple = true, help = "Change description of the entry" },
+]
 
 [tool.poe.tasks.test-setup]
 help = "Install this package in a temporary venv and check that QGIS can be imported"

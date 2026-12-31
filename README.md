@@ -136,6 +136,7 @@ cog.outl()
 | `test` | Run the unit tests and write the HTML coverage report |
 | `coverage-show` | Open the HTML coverage report from the last `poe test`. Refreshing the page updates to the new latest report |
 | `pre-commit` | Run pre-commit, for example `poe pre-commit install` to activate the hooks |
+| `changelog` | Add a changelog entry, for example `poe changelog fix Icon was missing` |
 | `test-setup` | Install this package in a temporary venv and check that QGIS can be imported |
 | `update-distributions` | Add new QGIS 4 releases to distribution_options.json. Windows only, downloads several hundred MB per release |
 | `update-readme` | Update the generated sections in README.md |
