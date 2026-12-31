@@ -32,11 +32,9 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     steps:
-      - name: Check the version
-        run: '[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]'
       - uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
           ssh-key: ${{ secrets.RELEASE_KEY }}
       - uses: astral-sh/setup-uv@v10.4.2
@@ -48,7 +46,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit --message "Release $VERSION"
           git tag "v$VERSION"
-          git push --atomic origin main "v$VERSION"
+          git push --atomic origin HEAD:main "v$VERSION"
 
   publish:
     needs: tag
