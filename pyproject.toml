@@ -20,6 +20,7 @@ dependencies = [
 [project.urls]
 Repository = "https://github.com/SinTh0r4s/qgis-plugin-runtime"
 Issues = "https://github.com/SinTh0r4s/qgis-plugin-runtime/issues"
+Changelog = "https://github.com/SinTh0r4s/qgis-plugin-runtime/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
