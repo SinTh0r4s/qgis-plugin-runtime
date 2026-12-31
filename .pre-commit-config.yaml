@@ -27,7 +27,7 @@ repos:
         always_run: true
       - id: test
         name: test & coverage
-        entry: poe verify-coverage
+        entry: poe test --cov-fail-under=100
         language: system
         pass_filenames: false
         always_run: true
