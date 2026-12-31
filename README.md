@@ -127,20 +127,17 @@ cog.outl()
 
 | Command | Description |
 |---|---|
-| `format` | Formats the entire code base with ruff |
-| `lint` | Lints the entire code base with ruff |
-| `lint-typani` | Lints the entire code base with typani to guard against issues with it's functional toolkit |
-| `fix` | Ruff fixes all safely fixable issues |
-| `fix-unsafe` | Ruff fixes issues should work, but have breaking edgecases (risky) |
-| `type` | Static type checks via basedpyright |
-| `test` | Run unit tests and collect coverage information |
-| `coverage` | Show coverage report in terminal |
-| `coverage-html` | Renders html coverage report. It will update the existing report such that a reload in the browser will display the new report |
-| `coverage-html-show` | Opens the HTML report |
-| `verify-coverage` | Run unit tests and require 100% coverage (primarily for CI) |
-| `pre-commit` | Forwards additional parameters to pre-commit CLI. Eg. `pre-commit install` activates the configured pre-commit-hooks |
-| `test-setup` | Set up a temporary venv with this project, import and print the version from QGIS |
-| `update-distributions` | Adds new QGIS 4 releases to distribution_options.json (only additions, Windows only, downloads several hundred MB per release) |
-| `update-readme` | Updates the generated sections in README.md |
+| `format` | Format all files with ruff |
+| `lint` | Lint all files with ruff |
+| `lint-typani` | Check that typani is used correctly |
+| `fix` | Fix lint issues with ruff, safe fixes only |
+| `fix-unsafe` | Fix lint issues with ruff, including fixes that may change behavior. Review the result |
+| `type` | Check types with basedpyright |
+| `test` | Run the unit tests and write the HTML coverage report |
+| `coverage-show` | Open the HTML coverage report from the last `poe test`. Refreshing the page updates to the new latest report |
+| `pre-commit` | Run pre-commit, for example `poe pre-commit install` to activate the hooks |
+| `test-setup` | Install this package in a temporary venv and check that QGIS can be imported |
+| `update-distributions` | Add new QGIS 4 releases to distribution_options.json. Windows only, downloads several hundred MB per release |
+| `update-readme` | Update the generated sections in README.md |
 
 <!-- [[[end]]] -->

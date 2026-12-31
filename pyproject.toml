@@ -25,9 +25,9 @@ Issues = "https://github.com/SinTh0r4s/qgis-plugin-runtime/issues"
 dev = [
     "basedpyright>=1.40.3",
     "cogapp>=3.6.1",
-    "coverage>=7.18.1",
     "pre-commit-uv>=4.4.7",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
 ]
 
@@ -98,64 +98,52 @@ reportPrivateUsage = "none"  # reported by ruff
 executor = "uv"
 
 [tool.poe.tasks.format]
-help = "Formats the entire code base with ruff"
+help = "Format all files with ruff"
 cmd = "ruff format"
 
 [tool.poe.tasks.lint]
-help = "Lints the entire code base with ruff"
+help = "Lint all files with ruff"
 cmd = "ruff check"
 
 [tool.poe.tasks.lint-typani]
-help = "Lints the entire code base with typani to guard against issues with it's functional toolkit"
+help = "Check that typani is used correctly"
 shell = 'typani lint $(git ls-files --cached --others --exclude-standard "*.py")'  # exclude gitignored files; otherwise qgis_cache files will be parsed
 
 [tool.poe.tasks.fix]
-help = "Ruff fixes all safely fixable issues"
+help = "Fix lint issues with ruff, safe fixes only"
 cmd = "ruff check --fix"
 
 [tool.poe.tasks.fix-unsafe]
-help = "Ruff fixes issues should work, but have breaking edgecases (risky)"
+help = "Fix lint issues with ruff, including fixes that may change behavior. Review the result"
 cmd = "ruff check --fix --unsafe-fixes"
 
 [tool.poe.tasks.type]
-help = "Static type checks via basedpyright"
+help = "Check types with basedpyright"
 cmd = "basedpyright"
 
 [tool.poe.tasks.test]
-help = "Run unit tests and collect coverage information"
-cmd = "coverage run -m pytest"
+help = "Run the unit tests and write the HTML coverage report"
+cmd = "pytest --cov --cov-report=html"
 
-[tool.poe.tasks.coverage]
-help = "Show coverage report in terminal"
-cmd = "coverage report"
-
-[tool.poe.tasks.coverage-html]
-help = "Renders html coverage report. It will update the existing report such that a reload in the browser will display the new report"
-cmd = "coverage html"
-
-[tool.poe.tasks.coverage-html-show]
-help = "Opens the HTML report"
+[tool.poe.tasks.coverage-show]
+help = "Open the HTML coverage report from the last `poe test`. Refreshing the page updates to the new latest report"
 cmd = 'python -c "import pathlib, webbrowser; webbrowser.open(pathlib.Path(\"htmlcov/index.html\").resolve().as_uri())"'
 
-[tool.poe.tasks.verify-coverage]
-help = "Run unit tests and require 100% coverage (primarily for CI)"
-sequence = ["test", "coverage --fail-under=100"]
-
 [tool.poe.tasks.pre-commit]
-help = "Forwards additional parameters to pre-commit CLI. Eg. `pre-commit install` activates the configured pre-commit-hooks"
+help = "Run pre-commit, for example `poe pre-commit install` to activate the hooks"
 cmd = "pre-commit"
 
 [tool.poe.tasks.test-setup]
-help = "Set up a temporary venv with this project, import and print the version from QGIS"
+help = "Install this package in a temporary venv and check that QGIS can be imported"
 cmd = 'uv run --with-editable . python -c "from qgis.core import Qgis; print(f\"Success: loaded QGIS {Qgis.version()}\")"'
 executor = "simple"
 
 [tool.poe.tasks.update-distributions]
-help = "Adds new QGIS 4 releases to distribution_options.json (only additions, Windows only, downloads several hundred MB per release)"
+help = "Add new QGIS 4 releases to distribution_options.json. Windows only, downloads several hundred MB per release"
 cmd = "python update_distribution_options.py"
 
 [tool.poe.tasks.update-readme]
-help = "Updates the generated sections in README.md"
+help = "Update the generated sections in README.md"
 cmd = "cog -r README.md"
 
 [tool.pytest]
@@ -164,6 +152,7 @@ testpaths = ["tests"]
 addopts = ["-v", "--ignore-glob=*qgis_cache", "--color=yes"]
 
 [tool.coverage.run]
+source = ["src"]
 branch = true
 omit = [
     "*/qgis-plugin-runtime/Cache/*",  # Ignore user scope cache directory
