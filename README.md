@@ -104,6 +104,10 @@ Download this repository and run `uv sync` inside of it, and you are ready to go
 > [!TIP]
 > `uv sync` installs only the dependencies, not the package itself. Otherwise, a bug in the setup code could break the development environment. This does not affect the execution of unit tests or anything else.
 
+### Release on PyPi
+
+Go to [Workflow: Release](https://github.com/SinTh0r4s/qgis-plugin-runtime/actions/workflows/pypi-release.yml) and manually start the release workflow with and supply the target version. It will automatically update the changelog, tag the release and publish it on PyPi.
+
 ### Open improvements
 
 - [ ] make cache python version aware. It is just a question of time when QGIS migrates to another Python version.
